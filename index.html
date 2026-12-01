@@ -2956,7 +2956,7 @@ async function makeSanitarioPdf(w, S, extra){ extra=extra||{};
 <script>
 (function(){
 'use strict';
-const APP_VERSION = '4.15.14';
+const APP_VERSION = '4.15.15';
 const ESQUEMA = 'manejo-ypoti/3.7';
 const ESTANCIAS = ['Ypoti','Ybypora','Cafetalera','La Esperanza','Santa Clara','Lusipar','Oro Verde','Santa Maria','Cielo Azul','Bella Vista','Cerro Memby'];
 const OTRA = 'Otra…';
@@ -5174,17 +5174,14 @@ function b64(bytes){ let s=''; const chunk=0x8000; for(let i=0;i<bytes.length;i+
 function download(file){ const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=file.name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},4000); }
 let dlCap; async function getDownloads(){ if(dlCap!==undefined) return dlCap; try{ dlCap=(window.claude&&typeof window.claude.use==='function') ? await window.claude.use('downloads') : null; }catch(e){ dlCap=null; } return dlCap; }
 async function saveFile(file){ const d=await getDownloads(); if(d){ try{ await d.save({filename:file.name, data:file}); return 'saved'; }catch(e){ const code=e&&e.code; if(code==='declined') return 'declined'; if(code==='rate_limited'){ toast('Espere un momento y vuelva a intentar.'); return 'retry'; } toast('No se pudo guardar el archivo ('+(code||'error')+').'); return 'error'; } } download(file); return 'saved'; }
-/* v4.15.14: el PDF se abre en una dirección con su nombre (pdf/<nombre>.pdf, servida por el service worker desde el equipo): al tocar «Guardar»
-   en el visor del navegador sale el nombre del informe; con la dirección blob: salía un código (446a1f3b-1fe9-…). Si el service worker
-   todavía es el viejo, se abre como antes. Se guardan los últimos 15. */
-async function pdfConNombre(file){ try{ if(!('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return null;
-  const nom=(String(file.name||'documento.pdf').replace(/[\\/:*?"<>|#%?]+/g,'_').replace(/\s+/g,'_').replace(/\.pdf$/i,'')||'documento')+'.pdf';
-  const u=new URL('pdf/'+encodeURIComponent(nom), location.href); const k=u.origin+u.pathname; const c=await caches.open('manejo-pdf');
-  await c.put(k, new Response(file, {headers:{'Content-Type':'application/pdf', 'Content-Disposition':"inline; filename*=UTF-8''"+encodeURIComponent(nom)}}));
-  const r=await fetch(k, {cache:'no-store'}); if(!r.ok || !/pdf/i.test(r.headers.get('Content-Type')||'')) return null;
-  try{ const ks=await c.keys(); if(ks.length>15) for(const q of ks.slice(0, ks.length-15)) await c.delete(q); }catch(e){}
-  return k; }catch(e){ return null; } }
-async function openPdf(file){ const d=await getDownloads(); if(d) return saveFile(file); const k=await pdfConNombre(file); const u=k||URL.createObjectURL(file); const w=window.open(u,'_blank'); if(!w) return saveFile(file); return 'opened'; }
+/* v4.15.15: en la computadora, además de abrirse, el PDF se descarga con su nombre: Chrome pregunta dónde guardarlo con el nombre ya puesto
+   (o lo deja en Descargas). La 4.15.14 lo abría en una dirección pdf/<nombre>.pdf servida por el service worker, pero el «Guardar» del visor
+   vuelve a pedir esa dirección a la red, sin el service worker, y bajaba una página de error (.htm). En el celular queda como siempre. */
+function esCompu(){ try{ return document.documentElement.classList.contains('pc') || !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches); }catch(e){ return false; } }
+try{ if('caches' in window) caches.delete('manejo-pdf').catch(()=>{}); }catch(e){} /* lo que guardó la 4.15.14 ya no sirve */
+async function openPdf(file){ const d=await getDownloads(); if(d) return saveFile(file); const compu=esCompu(); const u=URL.createObjectURL(file); const w=window.open(u,'_blank');
+  if(compu){ download(file); toast('PDF descargado con su nombre: '+file.name); return w?'opened':'saved'; }
+  if(!w) return saveFile(file); return 'opened'; }
 function resumen(r){ const d=r.datos||{}; let s='*'+TIPO_LABEL[r.tipo_evento]+'* · '+r.estancia+' · '+fmtDate(r.fecha_evento)+'\nRegistra: '+r.respondente+(r.lote_controlpasto?' · Lote '+r.lote_controlpasto:'')+'\n';
   if(r.piquete) s+='Piquete: '+r.piquete+'\n'; if(esIntensivo(r.tipo_evento)) s+='Origen: '+(d.origen||'—')+'\nDestino: '+(d.destino||'—')+'\n';
   if(recCamion(r)){ s+=((d.cantidad_camiones||1)>1?'Chapas ':'Chapa ')+d.chapa_camion+' · '+((d.cantidad_cotas||1)>1?'COTAs ':'COTA ')+(d.cota_nro||d.cota_qr||'—')+(d.raza?' · Raza: '+d.raza:'')+'\n'; }

@@ -1,15 +1,19 @@
-# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.15.14
+# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.15.15
 
 App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza y escore de heces.
 
 Abrir en el celular: https://ypoti.com/apps/manejo/ y agregar a la pantalla de inicio (la dirección vieja https://lucasmoller9646.github.io/registro-manejo/ sigue funcionando y avisa de la mudanza).
 La URL del servidor y el correo de trazabilidad ya vienen configurados dentro del app: no hay que configurar nada en cada teléfono.
 
+## Novedades 4.15.15 (solo el app; el servidor sigue en 4.15.12)
+
+- **PDF con su nombre, corregido:** la 4.15.14 abría el PDF en una dirección `pdf/<nombre>.pdf` servida desde el equipo, pero el «Guardar» del visor de Chrome vuelve a pedir esa dirección al sitio (sin pasar por el app) y bajaba una página de error con extensión .htm. Ahora, en la computadora, el PDF se abre en el visor como antes **y además se descarga con su nombre** (por ejemplo `informe_sanidad_y_mortandad_Ybypora_2026-11-01_a_2026-11-30.pdf`): Chrome pregunta dónde guardarlo con el nombre ya puesto, o lo deja en Descargas. En el celular queda como siempre. Lo que guardó la 4.15.14 en el equipo se borra solo.
+
 ## Novedades 4.15.14 (app) y servidor 4.15.12
 
 - **Servidor 4.15.12 — «El tiempo de espera … para obtener el candado ha expirado»:** el servidor usa un candado para que dos teléfonos no escriban la misma fila a la vez. Hasta la 4.15.11, cada registro tenía el candado tomado durante todo el trabajo: crear el PDF, el JSON y las fotos en Drive, escribir las hojas, **rehacer entera la hoja «animales»** (unas 25 mil filas del libro de eventos → 18 mil animales), mandar el correo y encolar el WhatsApp. Con la base de hoy eso tarda decenas de segundos, y con varios teléfonos mandando juntos a la mañana los demás esperaban más de 30 s y recibían el error (los registros quedan «en cola» y se reintentan solos). Ahora: los archivos de Drive se crean antes de tomar el candado; el candado cubre solo las filas de la planilla y se suelta antes del correo y del WhatsApp; la hoja «animales» se rehace de fondo (el disparador de cada minuto, como máximo cada 2 minutos y nunca dos a la vez), y los informes de mortandad y de sanidad la ponen al día antes de leerla. El aviso de «animal ya muerto en la base» lee el libro de eventos directamente, así que sigue siendo inmediato. La espera máxima del candado pasó de 30 a 90 s. Si el teléfono reintenta un registro que ya había llegado, los archivos que se crearon de más van a la papelera.
 - El aviso de lotes nuevos sin suplemento (lee el ControlPasto de todas las estancias) corre una vez por hora en vez de cada 15 minutos.
-- **PDF con su nombre:** el app abre los PDF (informes, registros, solicitudes) en una dirección con el nombre del archivo, servida desde el propio equipo. Al tocar «Guardar» en el visor de la computadora sale, por ejemplo, `informe_sanidad_y_mortandad_Ybypora_2026-11-01_a_2026-11-30.pdf` y no un código como `446a1f3b-1fe9-…`. Se guardan los últimos 15 PDF abiertos. La primera vez después de actualizar el app puede abrirse todavía como antes (hasta que el navegador active la versión nueva).
+- ~~PDF con su nombre por una dirección propia~~: no funcionó para guardar (ver 4.15.15).
 
 ## Novedades 4.15.13 (solo el app; el servidor sigue en 4.15.11)
 
