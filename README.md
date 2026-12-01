@@ -1,9 +1,19 @@
-# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.15.12
+# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.15.14
 
 App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza y escore de heces.
 
 Abrir en el celular: https://ypoti.com/apps/manejo/ y agregar a la pantalla de inicio (la dirección vieja https://lucasmoller9646.github.io/registro-manejo/ sigue funcionando y avisa de la mudanza).
 La URL del servidor y el correo de trazabilidad ya vienen configurados dentro del app: no hay que configurar nada en cada teléfono.
+
+## Novedades 4.15.14 (app) y servidor 4.15.12
+
+- **Servidor 4.15.12 — «El tiempo de espera … para obtener el candado ha expirado»:** el servidor usa un candado para que dos teléfonos no escriban la misma fila a la vez. Hasta la 4.15.11, cada registro tenía el candado tomado durante todo el trabajo: crear el PDF, el JSON y las fotos en Drive, escribir las hojas, **rehacer entera la hoja «animales»** (unas 25 mil filas del libro de eventos → 18 mil animales), mandar el correo y encolar el WhatsApp. Con la base de hoy eso tarda decenas de segundos, y con varios teléfonos mandando juntos a la mañana los demás esperaban más de 30 s y recibían el error (los registros quedan «en cola» y se reintentan solos). Ahora: los archivos de Drive se crean antes de tomar el candado; el candado cubre solo las filas de la planilla y se suelta antes del correo y del WhatsApp; la hoja «animales» se rehace de fondo (el disparador de cada minuto, como máximo cada 2 minutos y nunca dos a la vez), y los informes de mortandad y de sanidad la ponen al día antes de leerla. El aviso de «animal ya muerto en la base» lee el libro de eventos directamente, así que sigue siendo inmediato. La espera máxima del candado pasó de 30 a 90 s. Si el teléfono reintenta un registro que ya había llegado, los archivos que se crearon de más van a la papelera.
+- El aviso de lotes nuevos sin suplemento (lee el ControlPasto de todas las estancias) corre una vez por hora en vez de cada 15 minutos.
+- **PDF con su nombre:** el app abre los PDF (informes, registros, solicitudes) en una dirección con el nombre del archivo, servida desde el propio equipo. Al tocar «Guardar» en el visor de la computadora sale, por ejemplo, `informe_sanidad_y_mortandad_Ybypora_2026-11-01_a_2026-11-30.pdf` y no un código como `446a1f3b-1fe9-…`. Se guardan los últimos 15 PDF abiertos. La primera vez después de actualizar el app puede abrirse todavía como antes (hasta que el navegador active la versión nueva).
+
+## Novedades 4.15.13 (solo el app; el servidor sigue en 4.15.11)
+
+- **Mapa de Cerro Memby corregido** (52 pastos, ahora con los mismos nombres del ControlPasto): el antiguo «01» se dividió en **01 A** (27,9 ha) y **01 B** (9,46 ha); el que se llamaba «01 A» pasó a **02 A** y el «02 A» a **02 B**; «8» y «08/09 B» pasaron a **08 A** y **08 B**; «08/09» y «9» se juntaron en **09 A** (34,73 ha). Con eso cada lote cae en su pasto: antes los lotes del 01A se dibujaban en el pasto que en realidad es el 02 A, los del 02 A en el 02 B, y los del 02 B quedaban fuera del mapa. El NDVI por pasto también coincide, porque el repositorio ndvi-fazendas ya usa este mismo mapa.
 
 ## Novedades 4.15.12 (solo el app; el servidor sigue en 4.15.11)
 
