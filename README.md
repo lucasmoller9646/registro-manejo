@@ -1,9 +1,18 @@
-# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.15.15
+# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.16.0
 
 App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza y escore de heces.
 
 Abrir en el celular: https://ypoti.com/apps/manejo/ y agregar a la pantalla de inicio (la dirección vieja https://lucasmoller9646.github.io/registro-manejo/ sigue funcionando y avisa de la mudanza).
 La URL del servidor y el correo de trazabilidad ya vienen configurados dentro del app: no hay que configurar nada en cada teléfono.
+
+## Novedades 4.16.0 (app y servidor 4.16.0)
+
+- **Compras que todavía no llegaron, en la entrada:** en una entrada (pasto, RIP o descarga de camión) de un proveedor externo aparecen arriba, como tarjetas, las órdenes del app de compras para esa estancia que todavía no llegaron (o llegaron en parte: «35 de 40 cab»): vendedor, intermediario, cabezas, categoría, peso de origen, km y fecha de compra. Al tocar una, el app marca «Proveedor externo», completa la cantidad y la raza (si están vacías) y muestra el **peso de origen** y el **rango normal de quiebre** de esa compra. Al cargar el archivo de la báscula aparece el **quiebre** («420 → 310 kg · quiebre 26,2 %») y si está dentro de lo normal o no. «Cambiar de orden» y «No es una compra» la quitan. Sin la tarjeta, el vínculo sigue como antes (por COTA, guía o probable).
+- **Lo normal** sale del estudio de quiebre del app de compras (hoja `estudio_quiebra`, regresión con 1.300+ lotes: km, peso de compra, categoría, días hasta el pesaje y raza): esperado ± 1,96 desvíos del lote (el 95 % de los lotes). La propiedad `COMPRAS_ALERTA_Z` cambia el 1,96.
+- **Al guardar en la base, en el momento** (antes, hasta 15 minutos después): la llegada va a la hoja `llegadas` del app de compras (con columnas nuevas al final: `km`, `quiebre_esperado_pct`, `quiebre_min_pct`, `quiebre_max_pct`, `quiebre_alerta` = alta/baja) y a la planilla **COMPRAS DE DESMAMANTES** (BD COMPRAS): fecha de llegada (K) y peso promedio de báscula (W), de donde salen el peso con desbaste (V), la quiebra por cabeza (X) y el **DESBASTE** (Y).
+- **Quiebre fuera de lo normal → aviso:** correo y WhatsApp a Pedro (hoja `usuarios` del app de compras; propiedad `COMPRAS_ALERTA_A` para cambiar a quién) y WhatsApp a quien registró la llegada. Una vez por llegada (otra solo si el quiebre cambia). Queda anotado en la hoja `compras_alertas`.
+- **BD COMPRAS por ID APP:** la fila de cada compra se busca por la columna ID APP y no por el número de fila guardado en la orden (que falla cuando alguien ordena la planilla: el 03/12/2026 las filas 2861 y 2862 estaban cruzadas). Con varios camiones del mismo lote, W pasa a ser el promedio ponderado por cabezas; un valor escrito a mano no se pisa.
+- **Avisos de WhatsApp más cortos y con íconos** (📅 🚚 🐂 ⚖️ 🧾 🩺 💬), sin la lista de avisados; el detalle completo va en el PDF. Son modelos nuevos de la Meta (`manejo_corto_1…8`): en el Apps Script ejecutar **crearModelosNuevosWhatsApp** y, cuando la Meta los apruebe, **estadoModelosWhatsApp** (los activa). Mientras tanto sale el formato viejo, pero ya sin la lista de avisados.
 
 ## Novedades 4.15.15 (solo el app; el servidor sigue en 4.15.12)
 

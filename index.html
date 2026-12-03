@@ -703,6 +703,14 @@ html.pc #mapa-modal .lienzo{grid-column:1;grid-row:2}
 html.pc #mapa-modal .bar.abajo{grid-column:2;grid-row:2;max-height:none;overflow:auto;border-left:1px solid #333;justify-content:flex-start;padding:14px 16px}
 html.pc #mapa-modal .bar.abajo > .row{position:sticky;bottom:-14px;background:#111;padding:10px 0;margin-top:auto}
 .tr-pend-lotes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cmp-pend{border:1.5px solid var(--line,#d9d3c6);border-radius:14px;padding:10px 12px;background:var(--card2,#faf7f0);display:flex;flex-direction:column;gap:6px}
+.cmp-pend .cp-tit{font-weight:700;font-size:15px}.cmp-pend .cp-hint{font-size:13px;color:var(--ink-2,#666)}
+.cmp-pend .cp-lista{display:flex;flex-direction:column;gap:8px}
+.cmp-pend .cp-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,#d9d3c6);background:var(--bg,#fff);font:inherit;color:inherit;cursor:pointer}
+.cmp-pend .cp-card b{font-size:15px}.cmp-pend .cp-card small{color:var(--ink-2,#666)}.cmp-pend .cp-card span{font-size:13px}
+.cmp-pend .cp-card:hover{border-color:var(--accent,#0b5d3b)}
+.cmp-pend.sel{border-color:var(--accent,#0b5d3b)}.cmp-pend.sel.ok{background:color-mix(in srgb,var(--ok,#1e8a4c) 8%,transparent)}.cmp-pend.sel.fuera{border-color:var(--warn,#c27a00);background:color-mix(in srgb,var(--warn,#c27a00) 10%,transparent)}
+.cmp-pend .cp-q{font-size:15px}.cmp-pend .cp-alerta{color:var(--warn,#b36b00);font-weight:600;font-size:13px}.cmp-pend .cp-okq{color:var(--ok,#1e8a4c);font-size:13px;font-weight:600}
 </style>
 
 <script>/* v4.14.0: modo PC antes de pintar (sin parpadeo) */try{(function(){var m=localStorage.getItem('manejo.pantalla')||'auto';if(m==='pc'||(m==='auto'&&window.matchMedia&&matchMedia('(min-width: 900px) and (min-height: 560px)').matches))document.documentElement.classList.add('pc');})();}catch(e){}</script>
@@ -1028,6 +1036,7 @@ html.pc #mapa-modal .bar.abajo > .row{position:sticky;bottom:-14px;background:#1
       <div id="grp-camion" class="stack">
         <div class="section-title"><span class="dot"></span><h3 id="grp-camion-title">Datos del camión</h3></div>
         <div class="card stack">
+          <div id="cmp-pend" class="cmp-pend hidden"></div>
           <label class="f" id="wrap-proveniencia"><span class="req">Los animales vienen de</span>
             <div class="seg" id="seg-proveniencia">
               <button type="button" data-v="empresa">Estancia de la empresa<small>transferencia interna</small></button>
@@ -2956,7 +2965,7 @@ async function makeSanitarioPdf(w, S, extra){ extra=extra||{};
 <script>
 (function(){
 'use strict';
-const APP_VERSION = '4.15.15';
+const APP_VERSION = '4.16.0';
 const ESQUEMA = 'manejo-ypoti/3.7';
 const ESTANCIAS = ['Ypoti','Ybypora','Cafetalera','La Esperanza','Santa Clara','Lusipar','Oro Verde','Santa Maria','Cielo Azul','Bella Vista','Cerro Memby'];
 const OTRA = 'Otra…';
@@ -3140,10 +3149,10 @@ function parseBalanza(text, nombre){
     peso_total_kg:pesos.length?+pesos.reduce((a,b)=>a+b,0).toFixed(1):null, peso_promedio_kg:pesos.length?+(pesos.reduce((a,b)=>a+b,0)/pesos.length).toFixed(1):null, sin_peso:animales.length-pesos.length };
 }
 function renderCsv(){
-  const p=$('csv-panel'), kv=$('csv-kv'); if(!balanza){ p.classList.add('hidden'); $('csv-warn').classList.add('hidden'); return; }
+  const p=$('csv-panel'), kv=$('csv-kv'); if(!balanza){ p.classList.add('hidden'); $('csv-warn').classList.add('hidden'); try{ cmpPendPintar(); }catch(e){} return; }
   const rows=[['Archivo'+(balanzas.length>1?'s':''),balanzas.length>1?balanzas.length+' archivos consolidados por IDE y peso':balanza.nombre],['Columnas usadas','ID: '+balanza.columna_ide+' · Peso: '+(balanza.columna_peso||'no encontrada')],['Animales',balanza.animales.length+' con identificación válida'+(balanza.sin_peso?' ('+balanza.sin_peso+' sin peso)':'')],['Peso',balanza.peso_promedio_kg!==null?balanza.peso_promedio_kg+' kg promedio · '+balanza.peso_total_kg+' kg total':'—']];
   if(balanza.cota_archivo) rows.push(['COTA en archivo',balanza.cota_archivo]); if(balanza.guia_archivo) rows.push(['Guía en archivo',balanza.guia_archivo]); if(balanza.fecha_pesaje) rows.push(['Fecha en archivo',balanza.fecha_pesaje]);
-  const warn=$('csv-warn'); const av=balanza.avisos||[]; if(av.length){ warn.innerHTML=av.map(()=>'<div></div>').join(''); warn.querySelectorAll('div').forEach((d,i)=>d.textContent='⚠ '+av[i]); warn.classList.remove('hidden'); } else warn.classList.add('hidden');
+  const warn=$('csv-warn'); const av=balanza.avisos||[]; if(av.length){ warn.innerHTML=av.map(()=>'<div></div>').join(''); warn.querySelectorAll('div').forEach((d,i)=>d.textContent='⚠ '+av[i]); warn.classList.remove('hidden'); } else warn.classList.add('hidden'); try{ cmpPendPintar(); }catch(e){}
   kv.innerHTML=''; rows.forEach(([k,v])=>{ const dt=document.createElement('dt'); dt.textContent=k; const dd=document.createElement('dd'); dd.textContent=v; kv.appendChild(dt); kv.appendChild(dd); });
   const dt=document.createElement('dt'); dt.textContent='Lista'; const dd=document.createElement('dd'); dd.className='mono'; dd.textContent=balanza.animales.slice(0,300).map(a=>a.ide+(a.peso_kg!==null?'  '+a.peso_kg+' kg':'  (sin peso)')).join('\n')+(balanza.animales.length>300?'\n…':''); kv.appendChild(dt); kv.appendChild(dd);
   p.classList.remove('hidden');
@@ -3302,6 +3311,7 @@ function checkCotas(){ autoProveniencia(); const hint=$('cota-hint'); hint.style
 function setTipo(t){ tipo=t; document.querySelectorAll('.tile').forEach(x=>x.classList.toggle('selected',x.dataset.tipo===t)); document.body.className=(t?'tipo-'+t:'')+(esSolicitud(t)?' modo-solicitud':''); dirty=true; }
 function setFoto(key, dataUrl){ fotos[key]=dataUrl||null; const th=$('thumb-'+key); if(dataUrl){ th.src=dataUrl; th.classList.add('has'); } else { th.classList.remove('has'); th.removeAttribute('src'); } }
 function resetForm(){
+  try{ CMPP.sel=null; CMPP.t=0; }catch(e){} /* v4.16.0: la lista de compras pendientes se vuelve a pedir en cada registro nuevo */
   step=1; tipo=null; fotos={animal:null,boton:null,perdida:null,nacimiento:null,medic:null}; medArchivo=null; padrArchivo=null; renderPadrPanel(); $('f-padr-frigo').value=''; hxBaias=[]; hxEd=null; hxEdOrig=null; hxRenderLista(); ['seg-ax-sexo','seg-ax-raza','seg-ax-necropsia'].forEach(id=>setSeg($(id),'')); $('hx-modal').classList.add('hidden'); $('hx-mapa-modal').classList.add('hidden'); medBrincos=['']; medIA=[]; medEscrito=[]; medItems=[{nombre:'',dosis:'',unidad:''}]; provManual=false; avisoFaltas=''; balanza=null; baston=null; balanzas=[]; bastones=[]; camiones=[{chapa:'',fotos:[]}]; cotas=[{texto:'',foto:null}]; ubicacion=null; faltFotos=[]; inc=incVacio(); solToken=uuid(); formId=uuid(); editing=null; dirty=false;
   formAutor=usrRef(); pintarAutor(); $('wrap-respondente-otro').style.display='none'; $('f-respondente-otro').value='';
   fillSelect($('f-estancia'), opcionesEstancia(), '— Elegir estancia —'); setEstancia(estPorDefecto());
@@ -3331,7 +3341,7 @@ function collectForm(){ // DOM -> estado serializable (borrador)
     camiones:camiones.map(c=>({chapa:c.chapa||'',fotos:fotosCamion(c),foto_chapa:c.foto_chapa||null,nros_precinto:(c.nros_precinto||[]).slice()})), cotas:cotas.map(c=>({texto:c.texto||'',foto:c.foto||null,fallo:!!c.fallo,fallo_msg:c.fallo_msg||null,manual:c.manual||null,ia_guia:c.ia_guia||null})), bastones:bastones.slice(), balanzas:balanzas.slice(), falt_usa:segVal('seg-faltantes'), falt_cantidad:$('f-falt-cantidad').value, falt_peso_medio:$('f-falt-peso-medio').value, falt_ids:$('f-falt-ids').value, falt_fotos:faltFotos.slice(), falt_lugar:$('f-falt-lugar').value.trim(), falt_motivo:$('f-falt-motivo').value.trim(), falt_capataz:$('f-falt-capataz').value.trim(), falt_auditor:$('f-falt-auditor').value.trim(), falt_conforme:$('f-falt-conforme').checked, raza:$('seg-raza').dataset.value||'', cantidad:$('f-cantidad').value,
     boton:$('f-boton').value, causa:$('f-causa').value, madre:$('f-madre').value, sexo:$('seg-sexo').dataset.value||'', cria_boton:$('f-cria-boton').value, perdida_boton:$('f-perdida-boton').value, perdida_nuevo:$('f-perdida-nuevo').value, obs:$('f-obs').value,
     sol:{ categoria:$('f-sol-categoria').value, origen:solOrigenValue(), origen_cod:$('f-sol-origen-cod').value, destino:solDestinoValue(), destino_cod:$('f-sol-destino-cod').value, guias:$('f-sol-guias').value, por_guia:$('f-sol-por-guia').value, total:$('f-sol-total').value, naturaleza:$('f-sol-naturaleza').value, lugar:$('f-sol-lugar').value, token:solToken },
-    proveniencia:segVal('seg-proveniencia'), prov_manual:provManual, ids_modo:segVal('seg-ids'), med_modo:segVal('seg-medic-modo'), med_brincos:medBrincos.slice(), med_items:medItems.map(x=>Object.assign({},x)), med_archivo:medArchivo, padr_archivo:padrArchivo, padr_frigo:$('f-padr-frigo').value, heces:{baias:hxCopia(hxBaias)}, ax:{sexo:segVal('seg-ax-sexo'), raza:segVal('seg-ax-raza'), necropsia:segVal('seg-ax-necropsia')},
+    proveniencia:segVal('seg-proveniencia'), prov_manual:provManual, compra_sel:CMPP.sel||null, ids_modo:segVal('seg-ids'), med_modo:segVal('seg-medic-modo'), med_brincos:medBrincos.slice(), med_items:medItems.map(x=>Object.assign({},x)), med_archivo:medArchivo, padr_archivo:padrArchivo, padr_frigo:$('f-padr-frigo').value, heces:{baias:hxCopia(hxBaias)}, ax:{sexo:segVal('seg-ax-sexo'), raza:segVal('seg-ax-raza'), necropsia:segVal('seg-ax-necropsia')},
     inc:JSON.parse(JSON.stringify(inc)), fotos:Object.assign({},fotos) }; }
 function applyForm(s){ // estado -> DOM
   if(s.tipo) setTipo(s.tipo); inc=Object.assign(incVacio(), s.inc||{});
@@ -3343,7 +3353,7 @@ function applyForm(s){ // estado -> DOM
   bastones=(s.bastones||(s.baston?[s.baston]:[])).slice(); balanzas=(s.balanzas||(s.balanza?[s.balanza]:[])).slice(); consolidar(); setSeg($('seg-faltantes'), s.falt_usa||(s.faltantes&&s.faltantes.length?'si':'')); $('f-falt-cantidad').value=s.falt_cantidad||(s.faltantes&&s.faltantes.length?String(s.faltantes.length):''); $('f-falt-peso-medio').value=s.falt_peso_medio||''; $('f-falt-ids').value=s.falt_ids!=null?s.falt_ids:((s.faltantes||[]).map(f=>f.ide).filter(Boolean).join('\n')); faltFotos=(s.falt_fotos||[]).slice(); $('f-falt-lugar').value=s.falt_lugar||''; $('f-falt-motivo').value=s.falt_motivo||''; $('f-falt-capataz').value=s.falt_capataz||''; $('f-falt-auditor').value=s.falt_auditor||''; $('f-falt-conforme').checked=!!s.falt_conforme; renderFaltantes(); renderBaston(); cotas=(s.cotas&&s.cotas.length)?s.cotas.map(c=>({texto:c.texto||'',foto:c.foto||null,fallo:!!c.fallo,fallo_msg:c.fallo_msg||null,manual:c.manual||null,ia_guia:c.ia_guia||null})):[{texto:s.cota||'',foto:null}]; renderCamiones(); renderCotas(); setSeg($('seg-raza'),s.raza||''); $('f-cantidad').value=s.cantidad||'';
   $('f-boton').value=s.boton||''; $('f-causa').value=s.causa||''; $('f-madre').value=s.madre||''; setSeg($('seg-sexo'),s.sexo||''); $('f-cria-boton').value=s.cria_boton||''; $('f-perdida-boton').value=s.perdida_boton||''; $('f-perdida-nuevo').value=s.perdida_nuevo||''; $('f-obs').value=s.obs||'';
   if(s.sol){ const q=s.sol; $('f-sol-categoria').value=q.categoria||''; solSetLado('origen', q.origen||''); solSetLado('destino', q.destino||''); if(!$('f-sol-origen-cod').readOnly) $('f-sol-origen-cod').value=q.origen_cod||''; if(!$('f-sol-destino-cod').readOnly) $('f-sol-destino-cod').value=q.destino_cod||''; $('f-sol-guias').value=q.guias||''; $('f-sol-por-guia').value=q.por_guia||''; $('f-sol-total').value=q.total||''; if(q.total) $('f-sol-total').dataset.manual='1'; $('f-sol-naturaleza').value=q.naturaleza||''; if(q.naturaleza) $('f-sol-naturaleza').dataset.manual='1'; $('f-sol-lugar').value=q.lugar||''; solToken=q.token||solToken; solRecalcular(); } if(esSolicitud(s.tipo)) modoSolicitud(true);
-  setSeg($('seg-proveniencia'),s.proveniencia||''); setSeg($('seg-ids'), s.ids_modo || (bastones.length?'baston':'bascula')); provManual=!!s.prov_manual; setSeg($('seg-medic-modo'),s.med_modo||''); medBrincos=(s.med_brincos&&s.med_brincos.length)?s.med_brincos.slice():[s.med_brinco||'']; medItems=(s.med_items&&s.med_items.length)?s.med_items.map(x=>({nombre:x.nombre||'',dosis:x.dosis!=null?String(x.dosis):'',unidad:x.unidad||'',auto:!!x.auto})):[{nombre:s.med_nombre||'',dosis:s.med_dosis||'',unidad:s.med_unidad||''}]; medArchivo=s.med_archivo||null; renderMedSimple(); renderMedPanel(); renderProtocolo();
+  setSeg($('seg-proveniencia'),s.proveniencia||''); setSeg($('seg-ids'), s.ids_modo || (bastones.length?'baston':'bascula')); provManual=!!s.prov_manual; try{ CMPP.sel=s.compra_sel||null; }catch(e){} setSeg($('seg-medic-modo'),s.med_modo||''); medBrincos=(s.med_brincos&&s.med_brincos.length)?s.med_brincos.slice():[s.med_brinco||'']; medItems=(s.med_items&&s.med_items.length)?s.med_items.map(x=>({nombre:x.nombre||'',dosis:x.dosis!=null?String(x.dosis):'',unidad:x.unidad||'',auto:!!x.auto})):[{nombre:s.med_nombre||'',dosis:s.med_dosis||'',unidad:s.med_unidad||''}]; medArchivo=s.med_archivo||null; renderMedSimple(); renderMedPanel(); renderProtocolo();
   padrArchivo=s.padr_archivo||null; $('f-padr-frigo').value=s.padr_frigo||''; renderPadrPanel();
   hxBaias=(s.heces&&s.heces.baias)?hxCopia(s.heces.baias):[]; hxEd=null; hxEdOrig=null; hxRenderLista();
   { const ax=s.ax||{}; setSeg($('seg-ax-sexo'),ax.sexo||''); setSeg($('seg-ax-raza'),ax.raza||''); setSeg($('seg-ax-necropsia'),ax.necropsia||''); }
@@ -3367,7 +3377,7 @@ function recordToForm(r){ // registro guardado -> estado del formulario (para ed
     propiedad:d.propiedad||'', propietario:d.propietario||'', origen_tipo:d.origen_tipo||'', sistema:d.origen_sistema||'', origen_lote:d.origen_lote||'', origen_piquete:d.origen_piquete||'', destino_lote:d.destino_lote||'', destino_piquete:d.destino_piquete||'', ubicacion:d.ubicacion||null,
     boton:d.nro_boton||'', causa:d.causa_probable||'', madre:d.madre||'', sexo:d.sexo_cria||'', cria_boton:d.nro_boton_cria||'', perdida_boton:r.tipo_evento==='perdida_boton'?(d.nro_boton||''):'', perdida_nuevo:r.tipo_evento==='perdida_boton'?(d.nro_boton_nuevo||''):'', obs:r.observaciones||'',
     sol: esSolicitud(r.tipo_evento) ? { categoria:d.categoria||'', origen:d.origen_nombre||'', origen_cod:d.origen_codigo||'', destino:d.destino_nombre||'', destino_cod:d.destino_codigo||'', guias:d.cantidad_guias!=null?String(d.cantidad_guias):'', por_guia:d.animales_por_guia!=null?String(d.animales_por_guia):'', total:d.total_animales!=null?String(d.total_animales):'', naturaleza:d.naturaleza||'', lugar:d.lugar||'', token:d.token||null } : null,
-    proveniencia:d.proveniencia||'', prov_manual:!!d.proveniencia, ids_modo:bast?'baston':'bascula', med_modo:d.modo||'', med_brincos:(d.modo==='simple'&&d.aplicaciones&&d.aplicaciones.length)?[...new Set(d.aplicaciones.map(p=>p.brinco))]:[''], med_items:(d.modo==='simple'&&d.aplicaciones&&d.aplicaciones.length)?medItemsDe(d.aplicaciones).map(x=>({nombre:x.medicamento||'',dosis:x.dosis!=null?String(x.dosis):'',unidad:x.unidad||''})):[{nombre:'',dosis:'',unidad:''}], med_archivo:(d.modo==='masiva'&&d.aplicaciones)?{ nombre:(d.archivo&&d.archivo.nombre)||'planilla anterior', filas:d.aplicaciones.map(p=>({brinco:p.brinco,medicamento:p.medicamento,codigo_articulo:p.codigo_articulo||null,en_lista:!!p.en_lista,dosis:p.dosis,unidad:p.unidad,enfermedad:p.enfermedad||null})), errores:[] }:null,
+    proveniencia:d.proveniencia||'', prov_manual:!!d.proveniencia, compra_sel:(d.compra&&d.compra.orden_id)?{ id:d.compra.orden_id, proveedor:d.compra.proveedor||'', intermediario:d.compra.intermediario||'', categoria:d.compra.categoria||'', fecha:d.compra.fecha||'', cabezas:d.compra.cabezas||null, peso_kg:d.compra.peso_kg||null, km:d.compra.km||null, raza:d.compra.raza||'' }:null, ids_modo:bast?'baston':'bascula', med_modo:d.modo||'', med_brincos:(d.modo==='simple'&&d.aplicaciones&&d.aplicaciones.length)?[...new Set(d.aplicaciones.map(p=>p.brinco))]:[''], med_items:(d.modo==='simple'&&d.aplicaciones&&d.aplicaciones.length)?medItemsDe(d.aplicaciones).map(x=>({nombre:x.medicamento||'',dosis:x.dosis!=null?String(x.dosis):'',unidad:x.unidad||''})):[{nombre:'',dosis:'',unidad:''}], med_archivo:(d.modo==='masiva'&&d.aplicaciones)?{ nombre:(d.archivo&&d.archivo.nombre)||'planilla anterior', filas:d.aplicaciones.map(p=>({brinco:p.brinco,medicamento:p.medicamento,codigo_articulo:p.codigo_articulo||null,en_lista:!!p.en_lista,dosis:p.dosis,unidad:p.unidad,enfermedad:p.enfermedad||null})), errores:[] }:null,
     ax: (r.tipo_evento==='mortalidad'||r.tipo_evento==='medicamento') ? { sexo:d.sexo||'', raza:d.modo==='masiva'?'':(d.raza||''), necropsia:d.necropsia||'' } : null,
     heces: r.tipo_evento==='escore_heces' ? { baias:(d.baias||[]).map(b=>({ id:uuid(), baia:b.baia, dieta:b.dieta||'', dias_cocho:b.dias_cocho!=null?String(b.dias_cocho):'', ims_pv:b.ims_pv!=null?String(b.ims_pv).replace('.',','):'', inicio:b.inicio||null, fin:b.fin||null, muestras:(b.muestras||[]).map(m=>Object.assign({}, m, {ia_estado:m.ia>=1?'ok':''})) })) } : null,
     padr_frigo:d.frigorifico||'', padr_archivo: esPadroniza(r.tipo_evento)&&d.animales ? { nombre:(d.archivo&&d.archivo.nombre)||'archivo anterior', frigorifico:d.frigorifico||'', fecha:r.fecha_evento, estancia:r.estancia, cabezas_declaradas:d.cabezas_declaradas!=null?d.cabezas_declaradas:null, animales:d.animales.map(x=>({sec:x.sec!=null?x.sec:null, ide:x.ide||'', escrito:x.boton_escrito||x.ide||'', peso_kg:x.peso_kg!=null?x.peso_kg:null, sin_boton:!x.ide, dudoso:!!x.dudoso})), sin_boton:d.cantidad_sin_boton||0, corregidos:d.cantidad_corregidos||0, dudosos:d.cantidad_dudosos||0, errores:[] } : null,
@@ -3424,6 +3434,7 @@ function renderGroups(){ // qué bloques del paso 2 se ven, según el tipo y las
   sh('grp-animal-extra', tipo==='mortalidad' || (tipo==='medicamento' && mm==='simple')); $('wrap-ax-necropsia').style.display = tipo==='mortalidad' ? '' : 'none'; $('ax-hint').textContent = tipo==='medicamento' ? 'No son obligatorios: sirven para el informe sanitario (morbilidad). Si carga varios animales, vale para todos. Si no lo sabe, déjelo vacío: el app usa lo que ya está en la ficha del animal.' : 'No son obligatorios: sirven para el informe sanitario (mortalidad). Si no lo sabe, déjelo vacío: el app usa lo que ya está en la ficha del animal.';
   if(formUsaCamion()){ autoProveniencia(); renderCamiones(); }
   refreshIds();
+  try{ cmpPendAct(); }catch(e){} /* v4.16.0: órdenes de compra pendientes de llegada */
 }
 function updateTilesInt(){ const ok=estanciaValue()===ESTANCIA_INTENSIVO; $('tiles-int-wrap').style.display = ok?'flex':'none'; if(!ok && soloYpoti(tipo)) setTipo(null); }
 function renderStep(){
@@ -5812,8 +5823,8 @@ $('ab-next').addEventListener('click',async()=>{
 });
 document.querySelectorAll('.tile:not(.op-tile)').forEach(t=>t.addEventListener('click',()=>setTipo(t.dataset.tipo)));
 $('f-respondente').addEventListener('change',()=>{ $('wrap-respondente-otro').style.display = $('f-respondente').value==='Otro…' ? 'flex':'none'; if($('f-respondente').value==='Otro…') $('f-respondente-otro').focus(); });
-document.querySelectorAll('.seg').forEach(seg=>seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ setSeg(seg,b.dataset.v); dirty=true; if(seg.id==='seg-proveniencia'){ provManual=true; renderCamiones(); } if(seg.id==='seg-ids' && b.dataset.v==='bascula' && bastones.length){ if(confirm('Con "Solo báscula" cuentan todos los animales de la báscula. ¿Quitar el archivo del bastón?')){ bastones=[]; consolidar(); renderBaston(); refreshIds(); } else setSeg(seg,'baston'); } if(seg.id==='seg-propiedad') autoProveniencia(); if(['seg-propiedad','seg-origen','seg-sistema','seg-medic-modo','seg-ids'].includes(seg.id) && step===2) renderGroups(); if(seg.id==='seg-medic-modo') renderProtocolo(); if(seg.id==='seg-faltantes') renderFaltantes(); })));
-$('f-estancia').addEventListener('change',()=>{ $('wrap-estancia-otra').style.display = $('f-estancia').value===OTRA ? 'flex' : 'none'; if($('f-estancia').value===OTRA) $('f-estancia-otra').focus(); updateTilesInt(); if(esSolicitud(tipo)){ solSetLado('origen', estanciaValue()); } dirty=true; });
+document.querySelectorAll('.seg').forEach(seg=>seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ setSeg(seg,b.dataset.v); dirty=true; if(seg.id==='seg-proveniencia'){ provManual=true; renderCamiones(); } if(/seg-(proveniencia|raza)/.test(seg.id)){ try{ cmpPendAct(); }catch(e){} } if(seg.id==='seg-ids' && b.dataset.v==='bascula' && bastones.length){ if(confirm('Con "Solo báscula" cuentan todos los animales de la báscula. ¿Quitar el archivo del bastón?')){ bastones=[]; consolidar(); renderBaston(); refreshIds(); } else setSeg(seg,'baston'); } if(seg.id==='seg-propiedad') autoProveniencia(); if(['seg-propiedad','seg-origen','seg-sistema','seg-medic-modo','seg-ids'].includes(seg.id) && step===2) renderGroups(); if(seg.id==='seg-medic-modo') renderProtocolo(); if(seg.id==='seg-faltantes') renderFaltantes(); })));
+$('f-estancia').addEventListener('change',()=>{ $('wrap-estancia-otra').style.display = $('f-estancia').value===OTRA ? 'flex' : 'none'; if($('f-estancia').value===OTRA) $('f-estancia-otra').focus(); updateTilesInt(); if(esSolicitud(tipo)){ solSetLado('origen', estanciaValue()); } dirty=true; try{ CMPP.sel=null; cmpPendAct(); }catch(e){} });
 $('f-estancia-otra').addEventListener('input',()=>{ updateTilesInt(); dirty=true; });
 
 /* ---------- ingreso con el código personal ---------- */
@@ -6345,9 +6356,13 @@ new MutationObserver(()=>{ if(OP_VOLVER && !$('mapa-modal').classList.contains('
 const CMP_TIPOS=['entrada','entrada_rip','descarga_camion']; const CMPV={ key:'', estado:'', res:null, ninguna:false, elegida:null };
 function cmpQuery(r){ const d=r.datos||{}; const cs=d.cotas||[]; return { estancia:r.estancia, fecha:r.fecha_evento, cotas:cs.map(x=>x.cota_nro||(x.cota&&x.cota.cota_nro)||'').filter(Boolean), guias:cs.map(x=>x.nro_guia||(x.cota&&x.cota.nro_guia)||'').concat([d.guia_archivo||'']).filter(Boolean), propietarios:cs.map(x=>(x.cota&&(x.cota.propietario_origen||x.cota.establecimiento_origen))||'').filter(Boolean) }; }
 function cmpOrdenSel(){ return CMPV.ninguna ? null : (CMPV.elegida || (CMPV.res&&CMPV.res.orden) || null); }
-function cmpAplicar(r){ if(!r || !CMP_TIPOS.includes(r.tipo_evento) || !CMPV.res) return; const o=cmpOrdenSel(); r.datos=r.datos||{};
+function cmpAplicar(r){ if(!r || !CMP_TIPOS.includes(r.tipo_evento)) return; r.datos=r.datos||{};
+  if(CMPP.sel){ const o=CMPP.sel; r.datos.compra={ orden_id:o.id, proveedor:o.proveedor, intermediario:o.intermediario, categoria:o.categoria, fecha:o.fecha, cabezas:o.cabezas, peso_kg:o.peso_kg, km:o.km||null, raza:o.raza||'', vinculo:'tarjeta' }; return; } /* v4.16.0: orden elegida en la tarjeta */
+  if(!CMPV.res) return; const o=cmpOrdenSel();
   if(CMPV.ninguna) r.datos.compra={ ninguna:true }; else if(o) r.datos.compra={ orden_id:o.id, proveedor:o.proveedor, intermediario:o.intermediario, categoria:o.categoria, fecha:o.fecha, cabezas:o.cabezas, peso_kg:o.peso_kg, vinculo:CMPV.elegida?'elegida':CMPV.res.vinculo }; }
-async function cmpRevisar(r){ const box=$('cmp-box'); if(!box) return; if(!r || !CMP_TIPOS.includes(r.tipo_evento) || !USR){ box.classList.add('hidden'); return; } const q=cmpQuery(r); const key=JSON.stringify(q);
+async function cmpRevisar(r){ const box=$('cmp-box'); if(!box) return; if(!r || !CMP_TIPOS.includes(r.tipo_evento) || !USR){ box.classList.add('hidden'); return; }
+  if(CMPP.sel){ CMPV.key='tarjeta:'+CMPP.sel.id; CMPV.res={ orden:CMPP.sel, vinculo:'tarjeta', candidatas:[] }; CMPV.ninguna=false; CMPV.elegida=null; CMPV.estado='listo'; cmpPintar(r); return; }
+  const q=cmpQuery(r); const key=JSON.stringify(q);
   if(CMPV.key!==key){ CMPV.key=key; CMPV.res=null; CMPV.ninguna=false; CMPV.elegida=null; CMPV.estado=''; }
   if(!CMPV.res && CMPV.estado!=='cargando'){ if(!navigator.onLine || !cfg.endpoint){ box.className='msg'; box.textContent='🧾 Sin señal: la orden de compra de este camión se busca sola en el servidor cuando el registro llegue a la base.'; return; }
     CMPV.estado='cargando'; box.className='msg'; box.textContent='🧾 Buscando la orden de compra de este camión…';
@@ -6357,13 +6372,68 @@ async function cmpRevisar(r){ const box=$('cmp-box'); if(!box) return; if(!r || 
 function cmpPintar(r){ const box=$('cmp-box'); const j=CMPV.res; if(!j){ return; } const o=cmpOrdenSel(); const d=r.datos||{};
   if(!o){ box.className='msg'+(j.error?' warn':''); box.innerHTML=CMPV.ninguna?'🧾 Marcado: este camión no es de una orden de compra. <button class="btn small ghost" type="button" data-cmp="deshacer">Deshacer</button>':(j.error?'🧾 No se pudo consultar el app de compras ('+opH(j.error)+'). Se vuelve a buscar en el servidor.':'🧾 No se encontró la orden de compra de este camión (por COTA, guía, destino y fecha). Si es una compra, el servidor la vuelve a buscar cuando el registro llegue a la base.'); return; }
   const cont=d.cantidad_animales!=null?Number(d.cantidad_animales):null; const pesos=(d.animales||[]).map(a=>Number(a.peso_kg)).filter(p=>p>0); const pl=d.peso_promedio_kg!=null?Number(d.peso_promedio_kg):(pesos.length?pesos.reduce((a,b)=>a+b,0)/pesos.length:null);
-  const dif=o.cabezas&&cont!=null?cont-o.cabezas:null; const qb=o.peso_kg&&pl?(1-pl/o.peso_kg)*100:null; const por={cota:'por el número de COTA', guia:'por el número de guía', probable:'probable (destino, propietario y fecha): confirme', elegida:'elegida a mano'}[CMPV.elegida?'elegida':j.vinculo]||'';
+  const dif=o.cabezas&&cont!=null?cont-o.cabezas:null; const qb=o.peso_kg&&pl?(1-pl/o.peso_kg)*100:null; const por={cota:'por el número de COTA', guia:'por el número de guía', probable:'probable (destino, propietario y fecha): confirme', elegida:'elegida a mano', tarjeta:'elegida en la entrada'}[CMPV.elegida?'elegida':j.vinculo]||'';
   box.className='msg '+(j.vinculo==='probable'&&!CMPV.elegida?'warn':'ok'); box.innerHTML='<b>🧾 Orden de compra '+opH(por)+'</b><br>Proveedor <b>'+opH(o.proveedor)+'</b>'+(o.intermediario?' · intermediario <b>'+opH(o.intermediario)+'</b>':'')+'<br>'+(o.cabezas?fmtN(o.cabezas)+' cab':'')+(o.categoria?' '+opH(o.categoria):'')+(o.fecha?' compradas el '+fmtDate(o.fecha):'')+(o.peso_kg?' · '+fmtN(o.peso_kg)+' kg de compra':'')+
     (dif!=null?'<br>Contados: '+fmtN(cont)+(dif===0?' (igual a lo comprado)':' (<b>'+(dif>0?'+':'')+dif+'</b> contra lo comprado)'):'')+(qb!=null?'<br>Peso de llegada '+fmtN(pl,1)+' kg → quiebre <b>'+fmtN(qb,1)+' %</b>':'')+
     '<div class="row" style="margin-top:6px">'+(j.candidatas||[]).map((c,i)=>'<button class="btn small" type="button" data-cmp="c'+i+'">'+opH(c.proveedor)+' · '+fmtDate(c.fecha)+'</button>').join('')+'<button class="btn small ghost" type="button" data-cmp="ninguna">No es esta compra</button></div>'; }
 (function(){ const box=$('cmp-box'); if(!box) return; box.addEventListener('click',e=>{ const b=e.target.closest('[data-cmp]'); if(!b||!CMPV.res) return; const k=b.dataset.cmp;
+  if(k!=='deshacer') CMPP.sel=null; /* v4.16.0: cambiar o quitar en la revisión deja de usar la tarjeta */
   if(k==='ninguna'){ CMPV.ninguna=true; CMPV.elegida=null; } else if(k==='deshacer'){ CMPV.ninguna=false; } else if(k[0]==='c'){ const c=(CMPV.res.candidatas||[])[Number(k.slice(1))]; if(c){ const o=CMPV.elegida||CMPV.res.orden; CMPV.res.candidatas=(CMPV.res.candidatas||[]).filter(x=>x!==c).concat(o?[o]:[]); CMPV.elegida=c; } }
   dirty=true; try{ cmpPintar(buildRecord()); }catch(x){} }); })();
+
+/* ---------- 🧾 v4.16.0: órdenes de compra pendientes de llegada (tarjetas en la entrada) ----------
+   En una entrada de un proveedor externo se muestran las órdenes del app de compras para esta estancia que todavía no llegaron. Tocar una
+   completa la compra (proveniencia externa, cantidad y raza si están vacías) y muestra el peso de origen; con el archivo de la báscula
+   aparece el quiebre y si está dentro de lo normal (estudio del app de compras: esperado ± 1,96 desvíos). Al guardar, el servidor lleva
+   la llegada al app de compras y a la planilla de compras (peso → desbaste) en el momento y, si el quiebre sale de lo normal, avisa a Pedro. */
+const CMPP={ est:'', estado:'', lista:null, modelo:null, sel:null, error:'', t:0 };
+function cmpPendVisible(){ return CMP_TIPOS.includes(tipo) && formUsaCamion() && !!estanciaValue() && segVal('seg-proveniencia')!=='empresa' && !!USR; }
+function cmpClaseRazaCli(x){ const k=norm(x||'').toUpperCase(); if(!k) return ''; if(/^(MIXT|MEZCL|VARI|CRUZAD)/.test(k)) return 'MEZCLADO'; if(/HIBRID|BRANGUS|BRAFORD|SIMBRAH|BEEFMASTER|SENEPOL|BONSMARA|CANCHIM|MONTANA|F1|CRUZA/.test(k)) return 'HIBRIDO'; if(/CEBU|ZEBU|NELOR|NELLOR|BRAHMAN|GYR|GIR|GUZERA|TABAPUA|INDUBRASIL|SINDI/.test(k)) return 'ZEBU'; return ''; }
+function cmpEsperadoCli(m, o, fecha, raza){ if(!m) return o.esperado||null; const km=Number(o.km)||0, peso=Number(o.peso_kg)||200; const dias=o.fecha&&fecha?Math.max(0,Math.round((Date.parse(fecha+'T00:00:00Z')-Date.parse(o.fecha+'T00:00:00Z'))/864e5)):0;
+  let e=m.c+m.km1*Math.min(km,150)/100+m.km2*Math.max(km-150,0)/100+m.peso*(peso-200)/100+(/DESMAMANTE/.test(norm(o.categoria||'').toUpperCase())?0:m.cat)+m.dias*Math.min(dias,15)/10;
+  const rz=cmpClaseRazaCli(raza)||cmpClaseRazaCli(o.raza); if(rz && m.raza && m.raza[rz]!=null) e+=m.raza[rz]; if(!km) e=m.mediana; const r1=x=>Math.round(x*10)/10; return { pct:r1(e), min:r1(e-m.z*m.sd), max:r1(e+m.z*m.sd), km:km||null }; }
+function cmpPesoLlegada(){ try{ return (balanza && balanza.peso_promedio_kg!=null) ? Number(balanza.peso_promedio_kg) : null; }catch(e){ return null; } }
+async function cmpPendCargar(forzar){ const est=estanciaValue(); if(!est || !USR) return; if(CMPP.est===est && (CMPP.estado==='cargando' || (!forzar && CMPP.lista && Date.now()-CMPP.t<5*60e3))) return;
+  if(CMPP.est!==est){ CMPP.lista=null; CMPP.modelo=null; } CMPP.est=est; const k='manejo.cmp_pend.'+est;
+  if(!CMPP.lista){ try{ const g=JSON.parse(localStorage.getItem(k)||'null'); if(g){ CMPP.lista=g.ordenes||[]; CMPP.modelo=g.modelo||null; } }catch(e){} }
+  if(!navigator.onLine || !cfg.endpoint){ CMPP.estado=CMPP.lista?'guardado':'sin_senal'; cmpPendPintar(); return; }
+  CMPP.estado='cargando'; cmpPendPintar();
+  try{ const res=await fetchSrv(cfg.endpoint,{method:'POST', body:JSON.stringify({tipo:'compra_pendientes', usuario:USR.codigo, estancia:est, registro_id:formId||''}), redirect:'follow'}, 60000); const j=JSON.parse(await res.text()); if(CMPP.est!==est) return;
+    if(j.ok){ CMPP.lista=j.ordenes||[]; CMPP.modelo=j.modelo||null; CMPP.estado='listo'; CMPP.t=Date.now(); try{ localStorage.setItem(k, JSON.stringify({ ordenes:CMPP.lista, modelo:CMPP.modelo, t:Date.now() })); }catch(e){} }
+    else { CMPP.estado=CMPP.lista?'guardado':'error'; CMPP.error=j.error||''; } }
+  catch(e){ if(CMPP.est!==est) return; CMPP.estado=CMPP.lista?'guardado':'error'; CMPP.error='sin conexión'; }
+  cmpPendPintar(); }
+function cmpPendAct(){ cmpPendPintar(); if(cmpPendVisible()) cmpPendCargar().catch(()=>{}); }
+function cmpPendPintar(){ const box=$('cmp-pend'); if(!box) return; if(!cmpPendVisible()){ box.classList.add('hidden'); return; } box.classList.remove('hidden'); const est=estanciaValue(); const o=CMPP.sel;
+  const n1=x=>fmtN(x,1).replace(/,0$/,''); const fch=x=>x?fmtDate(x):'';
+  if(o){ const pl=cmpPesoLlegada(); const es=cmpEsperadoCli(CMPP.modelo, o, $('f-fecha').value||todayISO(), segVal('seg-raza')); const q=(o.peso_kg && pl)?(1-pl/Number(o.peso_kg))*100:null; const fuera=(q!=null && es)?(q>es.max?'alta':q<es.min?'baja':''):'';
+    box.className='cmp-pend sel'+(fuera?' fuera':q!=null?' ok':'');
+    box.innerHTML='<div class="cp-tit">🧾 Compra que llegó</div><div class="cp-prov"><b>'+opH(o.proveedor)+'</b>'+(o.intermediario?' · 🤝 '+opH(o.intermediario):'')+'</div>'
+      +'<div class="cp-dat">🐂 '+(o.cabezas?fmtN(o.cabezas)+' cab':'—')+(o.categoria?' · '+opH(o.categoria):'')+(o.fecha?' · 📅 comprada el '+fch(o.fecha):'')+(o.km?' · 🛣️ '+fmtN(o.km)+' km':'')+'</div>'
+      +'<div class="cp-peso">⚖️ Peso de origen <b>'+(o.peso_kg?n1(o.peso_kg)+' kg':'—')+'</b>'+(pl!=null?' → llegada <b>'+n1(pl)+' kg</b>':'')+'</div>'
+      +(q!=null?'<div class="cp-q">📉 Quiebre <b>'+n1(q)+' %</b>'+(es?' <small>· lo normal: '+n1(es.min)+' a '+n1(es.max)+' %</small>':'')+'</div>'+(fuera?'<div class="cp-alerta">⚠️ '+(fuera==='alta'?'Más quiebre de lo normal':'Menos quiebre de lo normal (ganó peso)')+': revise las pesadas. Al guardar se avisa a Pedro por correo y WhatsApp.</div>':'<div class="cp-okq">✓ Dentro de lo normal</div>')
+        :'<div class="cp-hint">Cargue el archivo de la báscula: el quiebre aparece acá.'+(es?' Lo normal para esta compra: '+n1(es.min)+' a '+n1(es.max)+' %.':'')+'</div>')
+      +'<div class="row" style="margin-top:6px"><button class="btn small ghost" type="button" data-cp="cambiar">Cambiar de orden</button><button class="btn small ghost" type="button" data-cp="quitar">No es una compra</button></div>';
+    return; }
+  const L=(CMPP.lista||[]); box.className='cmp-pend';
+  let h='<div class="cp-tit">🧾 Compras que todavía no llegaron a '+opH(est)+'</div>';
+  if(CMPP.estado==='cargando' && !L.length) h+='<div class="cp-hint">⟳ Buscando las órdenes de compra…</div>';
+  else if(!L.length) h+='<div class="cp-hint">'+(CMPP.estado==='error'?'No se pudieron traer las órdenes ('+opH(CMPP.error)+').':CMPP.estado==='sin_senal'?'Sin señal: las órdenes se ven con conexión.':'No hay órdenes de compra pendientes para esta estancia.')+'</div>';
+  else { h+='<div class="cp-hint">¿Es una de estas? Tóquela y se completan los datos de la compra.'+(CMPP.estado==='cargando'?' ⟳':'')+'</div><div class="cp-lista">'
+    +L.map((x,i)=>'<button type="button" class="cp-card" data-cp="'+i+'"><b>'+opH(x.proveedor)+'</b>'+(x.intermediario?'<small>🤝 '+opH(x.intermediario)+'</small>':'')
+      +'<span>🐂 '+(x.faltan!=null&&x.llegadas?fmtN(x.faltan)+' de '+fmtN(x.cabezas):fmtN(x.cabezas||0))+' cab'+(x.categoria?' · '+opH(x.categoria):'')+'</span><span>⚖️ '+(x.peso_kg?n1(x.peso_kg)+' kg':'—')+(x.km?' · 🛣️ '+fmtN(x.km)+' km':'')+' · 📅 '+fch(x.fecha)+'</span>'
+      +(x.otra_estancia?'<small>Destino en la orden: '+opH(x.destino||'—')+'</small>':'')+'</button>').join('')+'</div>'; }
+  box.innerHTML=h; }
+function cmpPendElegir(o){ CMPP.sel=o; dirty=true;
+  if(segVal('seg-proveniencia')!=='externo'){ setSeg($('seg-proveniencia'),'externo'); provManual=true; try{ renderCamiones(); }catch(e){} }
+  if(!$('f-cantidad').value && (o.faltan||o.cabezas)){ $('f-cantidad').value=String(o.faltan||o.cabezas); try{ refreshIds(); checkCotas(); }catch(e){} }
+  if(tipo==='entrada' && !segVal('seg-raza')){ const c=cmpClaseRazaCli(o.raza); const v=c==='ZEBU'?'Cebú':c==='HIBRIDO'?'Híbrido':c==='MEZCLADO'?'Mixto':''; if(v) setSeg($('seg-raza'),v); }
+  cmpPendPintar(); toast('Compra de '+o.proveedor+' elegida'); }
+(function(){ const box=$('cmp-pend'); if(!box) return; box.addEventListener('click',e=>{ const b=e.target.closest('[data-cp]'); if(!b) return; const k=b.dataset.cp;
+  if(k==='cambiar'){ CMPP.sel=null; dirty=true; cmpPendAct(); return; }
+  if(k==='quitar'){ CMPP.sel=null; dirty=true; CMPV.ninguna=true; cmpPendPintar(); toast('Marcado: no es de una orden de compra'); return; }
+  const o=(CMPP.lista||[])[Number(k)]; if(o) cmpPendElegir(o); }); })();
+$('f-fecha').addEventListener('change',()=>{ try{ cmpPendPintar(); }catch(e){} });
 
 // ---------------------------------------------------------------------------------------------------------------- Plan de suplementación (v4.15.0)
 // Pantalla del capataz / administración (🌾 Plan de suplementación): suplementos de la estancia con su dosis y bolsa, y para cada lote
