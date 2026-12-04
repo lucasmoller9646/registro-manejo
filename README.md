@@ -1,9 +1,22 @@
-# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.16.0
+# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.16.2
 
 App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza y escore de heces.
 
 Abrir en el celular: https://ypoti.com/apps/manejo/ y agregar a la pantalla de inicio (la dirección vieja https://lucasmoller9646.github.io/registro-manejo/ sigue funcionando y avisa de la mudanza).
 La URL del servidor y el correo de trazabilidad ya vienen configurados dentro del app: no hay que configurar nada en cada teléfono.
+
+## Novedades 4.16.2 (app y servidor 4.16.2)
+
+- **Bolsa de 30 kg por defecto.** Los protocolos (Adensado, Proteico, Balanceado Terneiro), el suplemento nuevo del plan y el producto nuevo de los parámetros de trato vienen con bolsa de 30 kg (antes 25).
+- Un plan o parámetro guardado con un protocolo en la bolsa vieja de 25 kg pasa solo a 30 kg. Un suplemento propio que alguien cargó con otro tamaño se respeta; el tamaño se sigue pudiendo cambiar en cada suplemento.
+- Los tratos ya registrados no cambian (cada uno guarda los kg de la bolsa con que se hizo).
+
+## Novedades 4.16.1 (app y servidor 4.16.1)
+
+- **Pedido de acceso: «¿Qué trabajo hace?».** El formulario de registro ahora pregunta la función: Capataz, Campero, Tratorista, Comisario o Administrador (obligatorio).
+- Se guarda en la nueva columna `funcion` de la hoja `usuarios` (el servidor la agrega solo) y aparece en el correo de aprobación («Trabajo: …»).
+- **Tratorista** queda con `rol = tratorista` al aprobarse: entra directo al módulo de trato.
+- **Administrador** no da permisos solo: queda con `rol = normal` y el correo avisa «ponga rol = administrador» si corresponde.
 
 ## Novedades 4.16.0 (app y servidor 4.16.0)
 

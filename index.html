@@ -711,6 +711,7 @@ html.pc #mapa-modal .bar.abajo > .row{position:sticky;bottom:-14px;background:#1
 .cmp-pend .cp-card:hover{border-color:var(--accent,#0b5d3b)}
 .cmp-pend.sel{border-color:var(--accent,#0b5d3b)}.cmp-pend.sel.ok{background:color-mix(in srgb,var(--ok,#1e8a4c) 8%,transparent)}.cmp-pend.sel.fuera{border-color:var(--warn,#c27a00);background:color-mix(in srgb,var(--warn,#c27a00) 10%,transparent)}
 .cmp-pend .cp-q{font-size:15px}.cmp-pend .cp-alerta{color:var(--warn,#b36b00);font-weight:600;font-size:13px}.cmp-pend .cp-okq{color:var(--ok,#1e8a4c);font-size:13px;font-weight:600}
+.seg-funcion{flex-wrap:wrap}.seg-funcion button{flex:1 1 30%}
 </style>
 
 <script>/* v4.14.0: modo PC antes de pintar (sin parpadeo) */try{(function(){var m=localStorage.getItem('manejo.pantalla')||'auto';if(m==='pc'||(m==='auto'&&window.matchMedia&&matchMedia('(min-width: 900px) and (min-height: 560px)').matches))document.documentElement.classList.add('pc');})();}catch(e){}</script>
@@ -758,6 +759,16 @@ html.pc #mapa-modal .bar.abajo > .row{position:sticky;bottom:-14px;background:#1
           <input type="tel" id="cr-whatsapp" inputmode="tel" autocomplete="tel" placeholder="0981 123 456">
           <small class="hint">Para recibir avisos e informes del app. Si no es de Paraguay, con el código del país (ej.: 55 11 98888 7777).</small>
         </label>
+        <div class="f"><span class="req">¿Qué trabajo hace?</span>
+          <div class="seg seg-funcion" id="seg-cr-funcion">
+            <button type="button" data-v="capataz">Capataz</button>
+            <button type="button" data-v="campero">Campero</button>
+            <button type="button" data-v="tratorista">Tratorista</button>
+            <button type="button" data-v="comisario">Comisario</button>
+            <button type="button" data-v="administrador">Administrador</button>
+          </div>
+          <small class="hint" id="cr-funcion-hint">El tratorista ve solo el trato, el diesel y los lotes del ControlPasto.</small>
+        </div>
         <div class="f"><span class="req">Estancias donde hace registros</span>
           <div class="est-checks" id="cr-estancias"></div>
         </div>
@@ -2965,7 +2976,7 @@ async function makeSanitarioPdf(w, S, extra){ extra=extra||{};
 <script>
 (function(){
 'use strict';
-const APP_VERSION = '4.16.0';
+const APP_VERSION = '4.16.2';
 const ESQUEMA = 'manejo-ypoti/3.7';
 const ESTANCIAS = ['Ypoti','Ybypora','Cafetalera','La Esperanza','Santa Clara','Lusipar','Oro Verde','Santa Maria','Cielo Azul','Bella Vista','Cerro Memby'];
 const OTRA = 'Otra…';
@@ -5869,20 +5880,20 @@ $('login-pad').addEventListener('click',e=>{ const b=e.target.closest('button');
 document.addEventListener('keydown',e=>{ if(!$('scr-login').classList.contains('active')) return; if(/^\d$/.test(e.key)){ loginTecla(e.key); e.preventDefault(); } else if(e.key==='Backspace'){ loginTecla('del'); e.preventDefault(); } else if(e.key==='Enter'){ loginTecla('ok'); e.preventDefault(); } });
 async function salir(){ if(!confirm('¿Salir? Para volver a entrar se pide el código.')) return; if(formActivo() && dirty) await enCola(()=>saveDraft(true)).catch(()=>{}); cerrarSesion(); }
 $('btn-salir').addEventListener('click',salir); $('btn-salir-cfg').addEventListener('click',salir);
-function abrirCrear(){ const box=$('cr-estancias'); box.innerHTML=''; ESTANCIAS.concat(['Otra']).forEach(n=>{ const l=document.createElement('label'); l.innerHTML='<input type="checkbox"><span></span>'; l.querySelector('input').value=n; l.querySelector('span').textContent=n==='Otra'?'Otra (retiros)':n; box.appendChild(l); }); ['cr-nombre','cr-whatsapp','cr-codigo','cr-codigo2'].forEach(id=>$(id).value=''); $('cr-msg').classList.add('hidden'); $('cr-enviar').disabled=false; show('scr-crear'); }
+function abrirCrear(){ const box=$('cr-estancias'); box.innerHTML=''; ESTANCIAS.concat(['Otra']).forEach(n=>{ const l=document.createElement('label'); l.innerHTML='<input type="checkbox"><span></span>'; l.querySelector('input').value=n; l.querySelector('span').textContent=n==='Otra'?'Otra (retiros)':n; box.appendChild(l); }); ['cr-nombre','cr-whatsapp','cr-codigo','cr-codigo2'].forEach(id=>$(id).value=''); setSeg($('seg-cr-funcion'),''); $('cr-msg').classList.add('hidden'); $('cr-enviar').disabled=false; show('scr-crear'); }
 $('btn-crear-codigo').addEventListener('click',abrirCrear);
 $('cr-volver').addEventListener('click',()=>{ loginPintar(); show('scr-login'); });
 $('cr-nombre').addEventListener('input',e=>{ const p=e.target.selectionStart; e.target.value=e.target.value.toUpperCase(); try{ e.target.setSelectionRange(p,p); }catch(x){} });
 ['cr-codigo','cr-codigo2'].forEach(id=>$(id).addEventListener('input',e=>{ e.target.value=e.target.value.replace(/\D/g,'').slice(0,6); }));
 $('cr-enviar').addEventListener('click',async()=>{ const msg=$('cr-msg'); const ver=(t,cls)=>{ msg.className='msg '+(cls||''); msg.textContent=t; msg.classList.remove('hidden'); };
   const nombre=$('cr-nombre').value.trim().toUpperCase().replace(/\s+/g,' '); const wa=$('cr-whatsapp').value.trim(); const ests=Array.from($('cr-estancias').querySelectorAll('input:checked')).map(i=>i.value); const c=$('cr-codigo').value, c2=$('cr-codigo2').value; const e=[];
-  if(nombre.length<3) e.push('Escriba su nombre y apellido.'); if(wa.replace(/\D/g,'').length<9) e.push('Escriba su número de WhatsApp.'); if(!ests.length) e.push('Elija al menos una estancia.');
+  if(nombre.length<3) e.push('Escriba su nombre y apellido.'); if(wa.replace(/\D/g,'').length<9) e.push('Escriba su número de WhatsApp.'); if(!ests.length) e.push('Elija al menos una estancia.'); const funcion=segVal('seg-cr-funcion'); if(!funcion) e.push('Elija qué trabajo hace (capataz, campero, tratorista, comisario o administrador).');
   if(!/^\d{6}$/.test(c)) e.push('El código tiene que tener 6 números.'); else if(c!==c2) e.push('Los dos códigos no son iguales.'); else if(/^(\d)\1{5}$/.test(c)||c==='123456'||c==='654321') e.push('Ese código es muy fácil de adivinar: elija otro.');
   if(e.length){ ver(e.join(' '),'bad'); return; }
   if(!navigator.onLine || !cfg.endpoint){ ver('Sin señal: para pedir el código hace falta conexión.','warn'); return; }
   $('cr-enviar').disabled=true; ver('Enviando…');
-  try{ const res=await fetchSrv(cfg.endpoint,{method:'POST', body:JSON.stringify({tipo:'crear_usuario', nombre, whatsapp:wa, estancias:ests, codigo:c, dispositivo:dispositivoId(), app_version:APP_VERSION}), redirect:'follow'}); const txt=await res.text(); let j={}; try{ j=JSON.parse(txt); }catch(x){} if(!res.ok || !j.ok) throw new Error(j.error||('HTTP '+res.status));
-    ver('Pedido enviado ('+nombre+' · '+ests.join(', ')+'). Cuando la administración apruebe su código, entre con él.','ok'); $('cr-codigo').value=''; $('cr-codigo2').value=''; }
+  try{ const res=await fetchSrv(cfg.endpoint,{method:'POST', body:JSON.stringify({tipo:'crear_usuario', nombre, whatsapp:wa, estancias:ests, funcion, codigo:c, dispositivo:dispositivoId(), app_version:APP_VERSION}), redirect:'follow'}); const txt=await res.text(); let j={}; try{ j=JSON.parse(txt); }catch(x){} if(!res.ok || !j.ok) throw new Error(j.error||('HTTP '+res.status));
+    ver('Pedido enviado ('+nombre+' · '+({capataz:'Capataz',campero:'Campero',tratorista:'Tratorista',comisario:'Comisario',administrador:'Administrador'}[funcion]||funcion)+' · '+ests.join(', ')+'). Cuando la administración apruebe su código, entre con él.','ok'); $('cr-codigo').value=''; $('cr-codigo2').value=''; }
   catch(x){ ver('No se pudo enviar: '+(x.message||x),'bad'); $('cr-enviar').disabled=false; } });
 
 /* ---------- sincronización con la nube: cada minuto con el app abierto, al tocar ⟳ Actualizar, Borrador o Guardar ---------- */
@@ -6124,7 +6135,7 @@ async function envBorrarContacto(){ if(!ENV_CEDIT) return; const n=ENV_EST.progr
    tienen además los dos módulos entre los tipos de registro. Los registros se guardan como cualquier otro: quedan en el teléfono,
    salen solos a la base cuando hay señal (con su PDF) y el servidor los copia a las hojas 'tratos' y 'diesel'. */
 const OP_PAR_KEY='manejo.parametros';
-const OP_DEF={ trato:{ productos:[{id:'adensado', nombre:'Adensado', g_min:30, g_max:50, g_100kg:40, dias:3, kg_saco:25}, {id:'proteico', nombre:'Proteico', g_min:80, g_max:120, g_100kg:100, dias:3, kg_saco:25}, {id:'balanceado_ternero', nombre:'Balanceado Terneiro', g_min:1000, g_max:1400, g_100kg:1200, dias:1, kg_saco:25}] }, /* v4.15.11: los protocolos */ maquinas:{}, causas:{}, grupos:MORT_GRUPOS };
+const OP_DEF={ trato:{ productos:[{id:'adensado', nombre:'Adensado', g_min:30, g_max:50, g_100kg:40, dias:3, kg_saco:30}, {id:'proteico', nombre:'Proteico', g_min:80, g_max:120, g_100kg:100, dias:3, kg_saco:30}, {id:'balanceado_ternero', nombre:'Balanceado Terneiro', g_min:1000, g_max:1400, g_100kg:1200, dias:1, kg_saco:30}] }, /* v4.15.11: los protocolos */ maquinas:{}, causas:{}, grupos:MORT_GRUPOS };
 let OP_PAR=null; try{ OP_PAR=JSON.parse(localStorage.getItem(OP_PAR_KEY)||'null'); }catch(e){ OP_PAR=null; }
 function opPar(){ return OP_PAR||OP_DEF; }
 function opHoy(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
@@ -6343,7 +6354,7 @@ new MutationObserver(()=>{ if(OP_VOLVER && !$('mapa-modal').classList.contains('
   document.querySelectorAll('[data-dz-foto]').forEach(b=>b.addEventListener('click',()=>{ DZ.slot=b.dataset.dzFoto; $('dz-file').value=''; $('dz-file').click(); }));
   on('dz-file','change',e=>{ const f=e.target.files&&e.target.files[0]; if(f) dzFoto(f); });
   ['antes','despues'].forEach(k=>on('dz-'+k,'input',()=>{ DZ.fuente[k]='manual'; dzCalc(); })); on('dz-litros-man','input',dzCalc); on('dz-ok','click',dzGuardar);
-  on('par-prod-mas','click',()=>{ if(!PAR) return; PAR.trato.productos=opParLeerProds().concat([{nombre:'', g_100kg:100, kg_saco:25}]); opParPintar(); });
+  on('par-prod-mas','click',()=>{ if(!PAR) return; PAR.trato.productos=opParLeerProds().concat([{nombre:'', g_100kg:100, kg_saco:30}]); opParPintar(); });
   on('par-prods','click',e=>{ const b=e.target.closest('[data-quitar]'); if(!b||!PAR) return; const l=opParLeerProds(); l.splice(Number(b.dataset.quitar),1); PAR.trato.productos=l; opParPintar(); });
   on('par-prod-ok','click',e=>opParGuardar({productos:opParLeerProds()}, e.target));
   on('par-causas-ok','click',e=>{ const c={}; $('par-causas').querySelectorAll('select').forEach(s=>{ c[s.dataset.causa]=s.value; }); opParGuardar({causas:c}, e.target); });
@@ -6539,7 +6550,7 @@ async function suplAlertasHome(forzar){ const box=$('supl-alerta'); if(!box) ret
   try{ const r=await envPedir({tipo:'supl_alertas'}, 90000); try{ localStorage.setItem('manejo.supl.alertas', JSON.stringify({t:Date.now(), d:r})); }catch(e){} pintar(r); }catch(e){} }
 $('supl-alerta').addEventListener('click',()=>spAbrir($('supl-alerta').dataset.est, 'sin'));
 $('supl-prod-add').addEventListener('click',()=>{ if(!SP.plan) return; const v=$('supl-prod-glob').value; if(!v) return; let p;
-  if(v==='__nuevo'){ const nm=(prompt('Nombre del suplemento nuevo:')||'').trim(); if(!nm) return; p={id:'s'+Date.now().toString(36), nombre:nm.slice(0,60), g_100kg:null, kg_saco:25}; }
+  if(v==='__nuevo'){ const nm=(prompt('Nombre del suplemento nuevo:')||'').trim(); if(!nm) return; p={id:'s'+Date.now().toString(36), nombre:nm.slice(0,60), g_100kg:null, kg_saco:30}; }
   else { const g=(SP.E.productos_globales||[]).find(x=>x.id===v); if(!g) return; p={id:g.id, nombre:g.nombre, g_100kg:g.g_100kg, kg_saco:g.kg_saco}; if(g.g_min) p.g_min=g.g_min; if(g.g_max) p.g_max=g.g_max; if(g.dias) p.dias=g.dias; }
   SP.plan.productos.push(p); spPintar(); const ins=$('supl-prods').querySelectorAll('.supl-prod'); const last=ins[ins.length-1]; if(last){ const inp=last.querySelector(p.g_100kg?'[data-k=nombre]':'[data-k=g_100kg]'); if(inp) inp.focus(); } });
 
