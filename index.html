@@ -1600,6 +1600,7 @@ html.pc #mapa-modal .bar.abajo > .row{position:sticky;bottom:-14px;background:#1
       <div id="tr-lista-box" class="stack hidden" style="gap:6px"><input type="search" id="tr-buscar" placeholder="Buscar lote, potrero o categoría" autocomplete="off"><div id="tr-lista" class="op-lista"></div></div></div>
     <div class="row" style="flex-wrap:nowrap"><label class="f" style="flex:1;min-width:0"><span>Cabezas</span><input type="number" id="tr-cab" inputmode="numeric" min="1"></label><label class="f" style="flex:1;min-width:0"><span>Peso medio (kg)</span><input type="number" id="tr-peso" inputmode="decimal" min="1"></label></div>
     <div class="row" style="flex-wrap:nowrap"><label class="f" style="flex:2;min-width:0"><span>Producto</span><select id="tr-prod"></select></label><label class="f" style="flex:1;min-width:0"><span>Días</span><input type="number" id="tr-dias" value="1" min="1" max="15" inputmode="numeric"></label></div>
+    <span class="hint" id="tr-dias-hint">Para cuántos días se carga el comedero: viene solo del plan del lote o del protocolo del suplemento.</span>
     <div id="tr-calc" class="msg op-calc">Elija el lote.</div>
     <div class="stack" style="gap:6px"><span class="env-grupo" style="margin:0">Sacos colocados</span><div class="op-sacos"><button class="btn" type="button" id="tr-menos">−</button><input type="number" id="tr-sacos" inputmode="numeric" min="0"><button class="btn" type="button" id="tr-mas">+</button></div><span class="hint" id="tr-sacos-hint">Ya viene con lo calculado: cámbielo solo si puso otra cantidad.</span></div>
     <label class="f"><span>Observaciones (opcional)</span><input type="text" id="tr-obs" autocomplete="off"></label>
@@ -2976,7 +2977,7 @@ async function makeSanitarioPdf(w, S, extra){ extra=extra||{};
 <script>
 (function(){
 'use strict';
-const APP_VERSION = '4.16.2';
+const APP_VERSION = '4.16.3';
 const ESQUEMA = 'manejo-ypoti/3.7';
 const ESTANCIAS = ['Ypoti','Ybypora','Cafetalera','La Esperanza','Santa Clara','Lusipar','Oro Verde','Santa Maria','Cielo Azul','Bella Vista','Cerro Memby'];
 const OTRA = 'Otra…';
@@ -6163,16 +6164,20 @@ async function opGuardar(r){ const ahora=new Date().toISOString(); const w={ id:
 function opMsg(id, t, cls){ const el=$(id); if(!t){ el.classList.add('hidden'); return; } el.className='msg '+(cls||''); el.textContent=t; }
 
 /* ---------- 🌾 Registro de trato ---------- */
-const TR={ lote:null, manual:false, lotes:[] };
+const TR={ lote:null, manual:false, lotes:[], diasManual:false };
+/* v4.16.3: «Días que cubre» se llena solo: el plan del lote (si es el mismo suplemento) o el protocolo del suplemento (Proteico cada 3 días…). Se respeta si la persona lo cambia a mano */
+function trDiasAuto(){ const p=trProd(); const pl=(typeof TRP!=='undefined')&&TRP.lote; let d=1, de='';
+  if(pl && p && pl.producto_id===p.id && Number(pl.dias)>0){ d=Number(pl.dias); de='plan del lote'+(pl.lluvia?' (ajustado por lluvia)':''); } else if(p && Number(p.dias)>0){ d=Number(p.dias); de='protocolo de '+p.nombre; }
+  if(!TR.diasManual) $('tr-dias').value=String(d); const h=$('tr-dias-hint'); if(h) h.textContent=TR.diasManual&&Number($('tr-dias').value)!==d?'Cambiado a mano (lo normal: '+d+(d===1?' día':' días')+(de?', '+de:'')+').':de?'Viene del '+de+': cada '+d+(d===1?' día':' días')+'. Cámbielo solo si carga para otra cantidad de días.':'Para cuántos días se carga el comedero.'; }
 /* v4.15: primero los suplementos del plan de la estancia (con su dosis), después los de la lista general */
 function trTodosProd(){ const g=opPar().trato.productos||OP_DEF.trato.productos; const pl=(typeof trPlanProductos==='function')?trPlanProductos():[]; return pl.concat(g.filter(x=>!pl.some(p=>p.id===x.id))); }
 function trProd(){ const ps=trTodosProd(); const p=ps.find(p=>p.id===$('tr-prod').value) || ps[0]; const pl=(typeof TRP!=='undefined')&&TRP.lote; return (p && pl && pl.producto_id===p.id && Number(pl.g_100kg)>0 && Number(pl.g_100kg)!==p.g_100kg) ? Object.assign({}, p, {g_100kg:Number(pl.g_100kg)}) : p; }
 function trProductos(){ const ps=trTodosProd(); const s=$('tr-prod'); const v=s.value; s.innerHTML=''; ps.forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent=p.nombre+' · '+(p.g_min&&p.g_max?fmtN(p.g_min)+'–'+fmtN(p.g_max):fmtN(p.g_100kg))+' g/100 kg · saco '+fmtN(p.kg_saco)+' kg'; s.appendChild(o); }); if(ps.some(p=>p.id===v)) s.value=v; }
-async function trAbrir(){ if(!USR){ toast('Entre con su código.'); return; } TR.lote=null; TR.pend=null; TR.manual=false; opEstancias($('tr-estancia')); trProductos(); ['tr-cab','tr-peso','tr-sacos','tr-obs'].forEach(id=>{ $(id).value=''; }); $('tr-dias').value='1';
+async function trAbrir(){ if(!USR){ toast('Entre con su código.'); return; } TR.lote=null; TR.pend=null; TR.manual=false; opEstancias($('tr-estancia')); trProductos(); ['tr-cab','tr-peso','tr-sacos','tr-obs'].forEach(id=>{ $(id).value=''; }); $('tr-dias').value='1'; TR.diasManual=false; trDiasAuto();
   $('tr-lote').classList.add('hidden'); $('tr-lista-box').classList.add('hidden'); opMsg('tr-msg',''); trCalc(); $('trato-modal').classList.remove('hidden'); $('trato-modal').querySelector('.card').scrollTop=0;
-  cargarDatosPasto($('tr-estancia').value).catch(()=>{}); opCargarParametros().then(()=>{ trProductos(); trCalc(); }).catch(()=>{}); TRP.lote=null; trCargarPlan(); }
+  cargarDatosPasto($('tr-estancia').value).catch(()=>{}); opCargarParametros().then(()=>{ trProductos(); trDiasAuto(); trCalc(); }).catch(()=>{}); TRP.lote=null; trCargarPlan(); }
 function trCalc(){ const cab=Number($('tr-cab').value), peso=Number(String($('tr-peso').value).replace(',','.')), dias=Math.max(1,Math.round(Number($('tr-dias').value)||1)), p=trProd(); const el=$('tr-calc');
-  if(!(cab>0 && peso>0) || !p){ el.className='msg op-calc'; el.textContent=TR.pend?'⟳ Esperando el lote del ControlPasto…':TR.lote?'Escriba las cabezas y el peso medio del lote.':'Elija el lote en el mapa o en la lista.'; if(!TR.manual) $('tr-sacos').value=''; return null; }
+  if(!(cab>0 && peso>0) || !p){ el.className='msg op-calc'; el.textContent=TR.pend?'⟳ Esperando el lote del ControlPasto…':TR.lote?'Escriba las cabezas y el peso medio del lote.':'Elija el lote en el mapa o en la lista.'; if(!TR.manual) $('tr-sacos').value=''; $('tr-sacos-hint').textContent=TR.manual?'':'Ya viene con lo calculado: cámbielo solo si puso otra cantidad.'; return null; }
   const kgPV=cab*peso, kg=kgPV*p.g_100kg/100000*dias, exacto=kg/p.kg_saco, sacos=Math.ceil(exacto-1e-9);
   el.className='msg ok op-calc'; el.innerHTML='Cargar <b>'+fmtN(sacos)+(sacos===1?' saco':' sacos')+'</b> de '+opH(p.nombre)+' ('+fmtN(p.kg_saco)+' kg)<br><small>'+fmtN(cab)+' cab × '+fmtN(peso)+' kg = '+fmtN(kgPV)+' kg de peso vivo × '+fmtN(p.g_100kg)+' g por 100 kg'+(dias>1?' × '+dias+' días':'')+' = '+fmtN(kg,1)+' kg = '+fmtN(exacto,2)+' sacos → '+sacos+'</small>';
   if(!TR.manual) $('tr-sacos').value=String(sacos); $('tr-sacos-hint').textContent=TR.manual&&Number($('tr-sacos').value)!==sacos?'Distinto de lo calculado ('+sacos+'): queda anotado así.':'Ya viene con lo calculado: cámbielo solo si puso otra cantidad.';
@@ -6191,10 +6196,10 @@ function trPendiente(est, p){ const tok={est, p}; trSetLote(null); TR.pend=tok; 
     if(!ls.length){ fin(Object.assign(base, {nota:'El ControlPasto no tiene lotes en este pasto hoy: escriba las cabezas y el peso medio.'})); return; }
     el.innerHTML='<b>Pasto '+opH(p.nm||'')+'</b><small>El ControlPasto tiene '+ls.length+' lotes en este pasto: toque el suyo.</small><div class="lotes tr-pend-lotes">'+ls.map((l,i)=>'<button type="button" class="btn small" data-i="'+i+'">'+opH(l.lote)+' · '+fmtN(l.cab)+' cab</button>').join('')+'</div>';
     el.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>fin(Object.assign({pasto:p.nm}, ls[Number(b.dataset.i)])))); trCalc(); }); }
-function trSetLote(l){ TR.pend=null; TR.lote=l; if(l) opMsg('tr-msg',''); const el=$('tr-lote'); $('tr-lista-box').classList.add('hidden'); if(!l){ TRP.lote=null; el.classList.add('hidden'); trCalc(); return; }
+function trSetLote(l){ TR.pend=null; TR.lote=l; TR.diasManual=false; if(l) opMsg('tr-msg',''); const el=$('tr-lote'); $('tr-lista-box').classList.add('hidden'); if(!l){ TRP.lote=null; TR.manual=false; $('tr-sacos').value=''; el.classList.add('hidden'); trDiasAuto(); trCalc(); return; }
   const c=DATOS_PASTO[$('tr-estancia').value]||datosPastoGuardados($('tr-estancia').value); const fecha=c&&c.datos&&c.datos.manejo_ate?' · ControlPasto hasta '+txtFecha(c.datos.manejo_ate):'';
   el.innerHTML='<b>'+(l.lote?'Lote '+opH(l.lote):'Pasto '+opH(l.pasto||l.piquete||''))+'</b><small>'+[l.piquete?'potrero '+opH(l.piquete):(l.pasto?'pasto '+opH(l.pasto):''), l.cab!=null?fmtN(l.cab)+' cab':'', l.pv?fmtN(l.pv)+' kg de peso medio':'', l.categoria?opH(l.categoria):''].filter(Boolean).join(' · ')+opH(fecha)+'</small>'+(l.lote?'':'<small style="color:var(--warn)">'+opH(l.nota||'El ControlPasto no tiene un lote ahí: escriba las cabezas y el peso medio.')+'</small>');
-  el.classList.remove('hidden'); TR.manual=false; if(l.cab!=null) $('tr-cab').value=String(Math.round(l.cab)); if(l.pv) $('tr-peso').value=String(Math.round(l.pv)); trAplicarPlan(l); trCalc(); }
+  el.classList.remove('hidden'); TR.manual=false; if(l.cab!=null) $('tr-cab').value=String(Math.round(l.cab)); if(l.pv) $('tr-peso').value=String(Math.round(l.pv)); trAplicarPlan(l); trDiasAuto(); trCalc(); }
 function trMapa(){ const est=$('tr-estancia').value; if(!est){ toast('Elija la estancia.'); return; } if(!geoTiene(est)){ toast('Todavía no hay mapa de '+est+': elija el lote en la lista.'); trLista(); return; }
   $('trato-modal').classList.add('hidden'); OP_VOLVER='trato-modal';
   mapaAbrir({modo:'piquete', est, titulo:'🌾 Elegir el lote · '+est, cb:r=>{ if(r.cargando){ trPendiente(r.est, r.pasto); return; } const l=r.lote ? Object.assign({pasto:r.pasto&&r.pasto.nm}, r.lote) : {pasto:r.pasto&&r.pasto.nm, lote:null, piquete:r.pasto&&r.pasto.nm}; trSetLote(l); }}); }
@@ -6341,7 +6346,7 @@ new MutationObserver(()=>{ if(OP_VOLVER && !$('mapa-modal').classList.contains('
   document.querySelectorAll('.op-tile').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.op==='trato') trAbrir(); else dzAbrir(); }));
   on('tr-cancel','click',()=>$('trato-modal').classList.add('hidden')); on('tr-mapa','click',trMapa); on('tr-lista-btn','click',trLista); on('tr-buscar','input',()=>trPintarLista());
   on('tr-estancia','change',()=>{ try{ localStorage.setItem('manejo.trato.estancia', $('tr-estancia').value); }catch(e){} trSetLote(null); $('tr-cab').value=''; $('tr-peso').value=''; trCalc(); cargarDatosPasto($('tr-estancia').value).catch(()=>{}); trCargarPlan(); });
-  ['tr-cab','tr-peso','tr-dias'].forEach(id=>on(id,'input',trCalc)); on('tr-prod','change',trCalc);
+  ['tr-cab','tr-peso'].forEach(id=>on(id,'input',trCalc)); on('tr-dias','input',()=>{ TR.diasManual=true; trDiasAuto(); trCalc(); }); on('tr-prod','change',()=>{ TR.diasManual=false; trDiasAuto(); trCalc(); });
   on('tr-sacos','input',()=>{ TR.manual=true; trCalc(); }); on('tr-menos','click',()=>{ TR.manual=true; $('tr-sacos').value=String(Math.max(0,(Number($('tr-sacos').value)||0)-1)); trCalc(); }); on('tr-mas','click',()=>{ TR.manual=true; $('tr-sacos').value=String((Number($('tr-sacos').value)||0)+1); trCalc(); });
   on('tr-ok','click',trGuardar);
   on('dz-cancel','click',()=>$('diesel-modal').classList.add('hidden')); document.querySelectorAll('#seg-dz-mov button').forEach(b=>b.addEventListener('click',()=>dzMov(b.dataset.v))); document.querySelectorAll('#seg-dz-doc button').forEach(b=>b.addEventListener('click',()=>setSeg($('seg-dz-doc'),b.dataset.v)));
@@ -6558,7 +6563,7 @@ $('supl-prod-add').addEventListener('click',()=>{ if(!SP.plan) return; const v=$
 const TRP={ E:null, lote:null };
 function trPlanLote(lote){ if(!TRP.E||!lote) return null; const k=spKey(lote); return (TRP.E.lotes||[]).find(l=>spKey(l.lote)===k)||null; }
 function trPlanProductos(){ return ((TRP.E&&TRP.E.plan&&TRP.E.plan.productos)||[]).filter(p=>p.g_100kg>0&&p.kg_saco>0); }
-async function trCargarPlan(){ const est=$('tr-estancia').value; TRP.E=null; trPintarHoy(); if(!est) return; try{ const E=await spPedirEstado(est); if($('tr-estancia').value!==est) return; TRP.E=E; trProductos(); trPintarHoy(); }catch(e){ trPintarHoy(); } }
+async function trCargarPlan(){ const est=$('tr-estancia').value; TRP.E=null; trPintarHoy(); if(!est) return; try{ const E=await spPedirEstado(est); if($('tr-estancia').value!==est) return; TRP.E=E; trProductos(); if(TR.lote) TRP.lote=trPlanLote(TR.lote.lote); trDiasAuto(); trCalc(); trPintarHoy(); }catch(e){ trPintarHoy(); } }
 /* v4.15.8: pronóstico de lluvia de la estancia (8 días): los días con lluvia (según mm y % del plan) en azul */
 function spPintarPron(E){ const box=$('supl-pron'); if(!box) return; const p=E&&E.pronostico; const ll=(E&&E.plan&&E.plan.lluvia)||{};
   if(ll.activo===false){ box.innerHTML='<span class="hint">Sin ajuste por lluvia: se carga siempre para los días del plan.</span>'; return; }
