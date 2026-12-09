@@ -1,9 +1,27 @@
-# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.16.3
+# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.16.6
 
 App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza y escore de heces.
 
 Abrir en el celular: https://ypoti.com/apps/manejo/ y agregar a la pantalla de inicio (la dirección vieja https://lucasmoller9646.github.io/registro-manejo/ sigue funcionando y avisa de la mudanza).
 La URL del servidor y el correo de trazabilidad ya vienen configurados dentro del app: no hay que configurar nada en cada teléfono.
+
+## Novedades 4.16.6 (solo el app; el servidor sigue en 4.16.4)
+
+- **Ypoti: A13 y C16 como en el ControlPasto.** A13A, A13B y A13C pasan a ser un solo pasto «A13» (111,8 ha; las cercas reales salen en diagonal del bebedouro del medio). C16C y C16A pasan a ser un solo pasto «C16» (57,5 ha, en dos partes). Ypoti queda con 71 pastos.
+
+## Novedades 4.16.5 (solo el app; el servidor sigue en 4.16.4)
+
+- **Mapa de Ypoti con las divisiones del ControlPasto.** Con el boceto de Lucas y las líneas que se ven en el NDVI del 13/11/2026: A37-38, A39-40, A41-42, A54-55 y A56-57 pasan a A37 y A38, A39 y A40, A41 y A42, A54 y A55, A56 y A57; A29-30-33 pasa a «A29-30» y «A33»; A31 a «A31a» (oeste) y «A31b» (este); A46 a «A46a» y «A46b» (la franja del norte); a A32 se le sacó la franja de cultivo del este (15,8 ha). Ypoti queda con 74 pastos (antes 66). El original quedó en tools/shp_fazendas/originais/2026-12-09.
+
+## Novedades 4.16.4 (app y servidor 4.16.4)
+
+- **Mapa del registro de trato con el plan de suplementación.** Al elegir el lote en el mapa, cada pasto que tiene un lote en el plan se pinta según cuándo toca: rojo atrasado, naranja hoy, azul más adelante (leyenda abajo con la cantidad de cada uno). Debajo del nombre del pasto: los sacos que tocan (hoy/atrasado) o la fecha del próximo trato.
+- En el panel: el plan del pasto elegido (lote, suplemento, cuándo, sacos para cuántos días) y «📋 Todos los planes (N)»: la lista completa, ordenada por urgencia; tocar uno lleva el pin a su pasto.
+- **«Lote y piquete» con la opción Confinamiento (solo Ypoti).** En mortalidad, aplicación de medicamento, nacimiento, pesajes y pérdida de botón se pregunta «¿Dónde están los animales?»: Pasto (como antes: lote del ControlPasto y piquete opcionales) o Confinamiento: la **baia es obligatoria** (no deja continuar sin ella) y se elige en el mapa de las baias del confinamiento; el lote (Feed Manager) es opcional.
+- El servidor guarda la nueva columna `lugar` en la hoja `registros` («confinamiento»); el PDF y el WhatsApp dicen «Baia» en lugar de «Piquete».
+- **«📋 Hoy toca» del registro de trato, compacto.** Una línea por pasto (pasto · lote · sacos), plegable («ver lista» / «ocultar»; se pliega solo cuando son más de 3), con el total de sacos y los atrasados en el título y la lluvia una sola vez arriba cuando es la misma para todos.
+- **Registro de trato: «🔁 Hubo sobras» y «📦 Se acaba la ración en la caja».** Dos botones que se marcan al cargar; van a la hoja `tratos` (columnas `hubo_sobras` y `racion_acabando`, «sí»), al PDF y al WhatsApp del registro.
+- **Entrada con camión: la tarjeta de órdenes de compra** sale solo con animal propio y «Proveedor externo» elegido (con «Estancia de la empresa» o boitel no aparece), y usa los colores del tema (en el modo oscuro ya no queda blanca y sin leer).
 
 ## Novedades 4.16.3 (solo el app; el servidor sigue en 4.16.2)
 
