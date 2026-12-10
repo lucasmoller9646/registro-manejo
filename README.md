@@ -1,9 +1,25 @@
-# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.16.6
+# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.17.0
 
 App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza y escore de heces.
 
 Abrir en el celular: https://ypoti.com/apps/manejo/ y agregar a la pantalla de inicio (la dirección vieja https://lucasmoller9646.github.io/registro-manejo/ sigue funcionando y avisa de la mudanza).
 La URL del servidor y el correo de trazabilidad ya vienen configurados dentro del app: no hay que configurar nada en cada teléfono.
+
+## Novedades 4.17.0 (app y servidor 4.17.0)
+
+**Ypoti: camiones, CURRAL y aparte**
+- En Ypoti ya no aparecen «Entrada pasto» ni «Salida de animales» (los camiones van por la Descarga de camión y la Salida a faena). «Entrada RIP» y «Entrada confinamiento» pasan a ser un solo registro: **🔀 Aparte del corral**.
+- **Descarga de camión.** Boitel: no se pregunta de dónde vienen (siempre es externo, sin precinto). Animal propio: «Traslado interno» o «Compra». Recién después de elegir aparece la lista: con Compra, las órdenes del app de compras para la estancia; con Traslado interno, las salidas de otras estancias de la empresa hacia Ypoti (por la COTA) de los últimos 45 días que todavía no se descargaron. Tocar una completa la cantidad y deja el registro vinculado (columna `traslado_id`).
+- Traslado interno: **3 fotos del precinto y la foto de la chapa** por camión.
+- Toda descarga deja los animales en el lote **CURRAL** (pendiente de aparte).
+- **Número grande en el inicio** (para quien usa Ypoti): animales «En CURRAL, pendiente de aparte» = cabezas de las descargas − cabezas de los apartes (más la propiedad `CURRAL_AJUSTE` del Apps Script, si hace falta corregir a mano). Tocarlo abre un Aparte del corral.
+- **Aparte del corral.** Un solo archivo de la báscula, grande. Cada animal trae su aparte en una columna: `P-xxx` pasto (P-A37), `R-xxx` RIP (R-C01A → piquete PC01A del BovinOS), `C-xxx/yyy` confinamiento, baia y lote del BovinOS (C-H09/358). También entiende el formato de antes («H09-L358», «C2A»). Primero ubica cada animal sin IA, con los pastos de Ypoti y las baias del confinamiento; lo que no reconoce lo manda a la IA (marcado «IA») o se escribe a mano. Resumen por destino con cabezas y peso medio; cada animal queda en la base con su destino, pasto/baia y lote.
+
+**Salida a faena**
+- Las notas sanitarias de la planilla de la báscula («Notas sobre el animal»: Casco…) quedan como **enfermedad del animal** en la hoja `medicamentos` (sin medicamento), y entran en el informe sanitario. «Casco» → Casco ligera (Casco severa si la nota dice severa/grave); lo que no es casco lo busca la IA en la lista de enfermedades del protocolo.
+- La baia escrita se concilia con la de la planilla («Baia confinament» / «Potrero actual»): si quedó vacía se completa sola; si no coincide, pide explicación (inconformidad).
+
+**Mapa de Ybypora** con el shapefile nuevo del 10/12/2026: 48 pastos con los nombres del ControlPasto (01, 01A…01C, 03A…03C, 07A…07D, 14a/14b, 25a/25b, PIQUETE CORRAL/LECHERA/TROPA). Todos los lotes de hoy del ControlPasto caen en un pasto del mapa, salvo los del piquete «PINDAY» (no está en el mapa). El original quedó en tools/shp_fazendas/originais/2026-12-10.
 
 ## Novedades 4.16.6 (solo el app; el servidor sigue en 4.16.4)
 
