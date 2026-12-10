@@ -1,9 +1,14 @@
-# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.17.0
+# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.17.1
 
 App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza y escore de heces.
 
 Abrir en el celular: https://ypoti.com/apps/manejo/ y agregar a la pantalla de inicio (la dirección vieja https://lucasmoller9646.github.io/registro-manejo/ sigue funcionando y avisa de la mudanza).
 La URL del servidor y el correo de trazabilidad ya vienen configurados dentro del app: no hay que configurar nada en cada teléfono.
+
+## Novedades 4.17.1 (app y servidor 4.17.1)
+- **Aparte con los archivos reales de la báscula (Tru-Test).** Un pasto escrito solo («A17», «A22») ya no se confunde con una baia (las baias van de 01 a 10). Un pasto que hoy está dividido («A31» → A31a y A31b) queda sin destino y el app pregunta a cuál fue. Si «Potrero actual» y «Clasificación» dicen lugares distintos, se usa el Potrero actual y queda una inconformidad para justificar. La columna «Sanitacion» (vacunas del aparte) se guarda en cada animal y en la hoja de medicamentos, con el texto tal cual.
+- **Archivos que llegan al número de WhatsApp de la API.** La Meta avisa cada mensaje al servidor (webhook). El servidor anota el mensaje en la hoja `whatsapp_recibidos`, baja el archivo, lo guarda en Drive (carpeta `whatsapp_recibidos`) y, si es el informe de carcasa por animal (planilla con columnas Brinco y Carcaça, hoja «SEM BOTAO» opcional), lo carga solo como **Informe Padroniza** del usuario «Padroniza» en Ypoti: peso de carcasa por animal, SEC, botón leído, peso vivo, rendimiento (fuera de 48–62 % queda como dudoso), botones sin animal y animales embarcados sin carcasa. Contesta a quien mandó con el resumen. El mismo archivo dos veces no se carga dos veces.
+- Configuración: propiedad `WHATSAPP_VERIFY_TOKEN` (la misma palabra en la Meta › Webhook) y, opcional, `WHATSAPP_ENTRADA_NUMEROS` para aceptar archivos solo de esos números.
 
 ## Novedades 4.17.0 (app y servidor 4.17.0)
 

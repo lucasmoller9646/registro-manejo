@@ -3019,7 +3019,7 @@ async function makeSanitarioPdf(w, S, extra){ extra=extra||{};
 <script>
 (function(){
 'use strict';
-const APP_VERSION = '4.17.0';
+const APP_VERSION = '4.17.1';
 const ESQUEMA = 'manejo-ypoti/3.7';
 const ESTANCIAS = ['Ypoti','Ybypora','Cafetalera','La Esperanza','Santa Clara','Lusipar','Oro Verde','Santa Maria','Cielo Azul','Bella Vista','Cerro Memby'];
 const OTRA = 'Otra…';
@@ -3181,7 +3181,7 @@ function parseBalanza(text, nombre){
   if(iIde<0) throw new Error('No encuentro una columna con identificaciones (IDE de 8 a 20 dígitos). Columnas: '+cols.filter(Boolean).join(', '));
   // columnas auxiliares (si existen): COTA, guía, fecha
   const EXTRAS={ raza:c=>c==='RAZA', sexo:c=>c==='SEXO', categoria:c=>c==='CATEGORIA', proveedor:c=>c==='PROVEEDOR'||c==='PROVEDOR', nacimiento:c=>c==='NAC'||c==='NAC:'||c==='NACIMIENTO'||c==='FECHA NAC',
-    /* v4.17.0: aparte del corral, notas sanitarias y baia (Tru-Test de Ypoti) */ aparte:c=>c==='APARTE'||c==='DESTINO'||c==='APARTE DESTINO'||c==='DESTINO APARTE', notas:c=>c==='NOTAS SOBRE EL ANIMAL'||c==='NOTAS'||c==='NOTA', potrero:c=>c==='POTRERO ACTUAL'||c==='POTRERO', baia:c=>/^BAIA/.test(c), clasif:c=>c==='CLASIFICACION' }; const iExtra={}; Object.keys(EXTRAS).forEach(k=>{ const i=ncols.findIndex(EXTRAS[k]); if(i>=0 && i!==iIde && i!==iPeso) iExtra[k]=i; });
+    /* v4.17.0: aparte del corral, notas sanitarias y baia (Tru-Test de Ypoti) */ aparte:c=>c==='APARTE'||c==='DESTINO'||c==='APARTE DESTINO'||c==='DESTINO APARTE', notas:c=>c==='NOTAS SOBRE EL ANIMAL'||c==='NOTAS'||c==='NOTA', potrero:c=>c==='POTRERO ACTUAL'||c==='POTRERO', baia:c=>/^BAIA/.test(c), clasif:c=>c==='CLASIFICACION', sanitacion:c=>/^SANITA/.test(c) }; const iExtra={}; Object.keys(EXTRAS).forEach(k=>{ const i=ncols.findIndex(EXTRAS[k]); if(i>=0 && i!==iIde && i!==iPeso) iExtra[k]=i; });
   if(iExtra.aparte==null){ const sc=cols.map((_,i)=>sample.filter(f=>/^[PRC]\s*[-–:]\s*\S/i.test(String(f[i]||'').trim())).length); const best=Math.max(0,...sc); if(best>=Math.max(1,sample.length*0.3)){ const i=sc.indexOf(best); if(i!==iIde && i!==iPeso) iExtra.aparte=i; } } /* v4.17.0: la columna con P-/R-/C- */
   const iCota=ncols.findIndex(c=>/\bCOTA\b/.test(c)&&!/ARCHIVO/.test(c)); let iGuia=ncols.findIndex(c=>/GUIA/.test(c)&&!/COMPRA|VENTA|PROVEEDOR/.test(c)); if(iGuia<0) iGuia=ncols.findIndex(c=>/GUIA/.test(c)); const iFecha=ncols.findIndex(c=>c==='FECHA'||c==='DATE');
   const animales=[], invalidos=[], duplicados=[], seen=new Set(); const cotas=new Map(), guias=new Map(), fechas=new Set(); const cuenta=(m,v)=>m.set(v,(m.get(v)||0)+1);
@@ -3215,7 +3215,7 @@ function renderCsv(){ try{ apAuto(); faeAuto(); }catch(e){}
   p.classList.remove('hidden');
 }
 /* Varios archivos de báscula se consolidan por IDE (último peso cargado manda si se repite); varios de bastón, por IDE. */
-const EXTRA_KEYS=['raza','sexo','categoria','proveedor','nacimiento','aparte','notas','potrero','baia','clasif'];
+const EXTRA_KEYS=['raza','sexo','categoria','proveedor','nacimiento','aparte','notas','potrero','baia','clasif','sanitacion'];
 const conExtras=(o,a)=>{ EXTRA_KEYS.forEach(k=>{ if(a&&a[k]) o[k]=a[k]; }); return o; };
 function consolidarLista(lista, conPeso){
   if(!lista.length) return null; const map=new Map(); let repesados=0, duplicadosEntre=0;
@@ -6945,13 +6945,19 @@ function apDestino(raw){ const v=apKey(raw); if(!v) return null; let m;
   if((m=/^R\s*[-–:]\s*(.+)$/.exec(v))){ const r=apRip(m[1]); return r?{tipo:'rip', local:r.local, rip:r.rip}:null; }
   if((m=/^C\s*[-–:]\s*([A-Z]\s*[-.]?\s*\d{1,2})\s*(?:[\/\\ -]\s*L?\s*(\d{1,4}))?\s*$/.exec(v))){ const b=apBaia(m[1]); return b?{tipo:'conf', local:b, lote:m[2]?String(+m[2]):null}:null; }
   if((m=/^([A-Z]\s*[-.]?\s*\d{1,2})\s*-\s*L\s*(\d{1,4})$/.exec(v))){ const b=apBaia(m[1]); if(b) return {tipo:'conf', local:b, lote:String(+m[2])}; } /* formato viejo del archivo: «H09-L358» */
-  { const b=/^[A-Z]\s*[-.]?\s*\d{1,2}$/.test(v)?apBaia(v):null; const p=apPasto(v); if(p && !b) return {tipo:'pasto', local:p}; if(b && !p) return {tipo:'conf', local:b, lote:null}; }
+  { const mb=/^[A-Z]\s*[-.]?\s*(\d{1,2})$/.exec(v); const b=(mb && +mb[1]>=1 && +mb[1]<=10)?apBaia(v):null; const p=apPasto(v); /* v4.17.1: las baias van de 01 a 10; «A17» es el pasto */ if(p && !b) return {tipo:'pasto', local:p}; if(b && !p) return {tipo:'conf', local:b, lote:null}; }
   if(/^P[A-Z]\d/.test(v.replace(/\s+/g,''))){ const r=apRip(v); if(r) return {tipo:'rip', local:r.local, rip:r.rip}; }
   return null; }
 function apTxt(d){ if(!d) return '—'; return d.tipo==='pasto' ? 'Pasto '+d.local : d.tipo==='rip' ? 'RIP '+(d.rip||d.local) : 'Confinamiento '+hxBaiaTxt(d.local)+(d.lote?' · lote '+d.lote:''); }
 /* columna del aparte: «Aparte», «Destino», o la que tenga más valores P-/R-/C-; si no hay, «Potrero actual» (archivos de antes) */
 function apValor(a){ if(a.aparte) return a.aparte; if(a.potrero) return a.potrero; const m=/\(([^)]+)\)/.exec(String(a.clasif||'')); return m?m[1]:(a.clasif||''); }
+/* v4.17.1: pasto que hoy está dividido («A31» → A31a y A31b) */
+function apHijos(raw){ const n=normPiq(String(raw||'').replace(/^P\s*[-–:]\s*/i,'')); if(!n) return []; return apPastos().filter(x=>{ const k=normPiq(x); return k!==n && k.indexOf(n)===0 && /^[A-Z]$/.test(k.slice(n.length)); }); }
 function apAnimales(){ return (balanza&&balanza.animales)||[]; }
+/* v4.17.1: «Potrero actual» y «Clasificación» dicen lugares distintos (se usa el Potrero actual) */
+function apConflictos(){ const out=[]; apAnimales().forEach(a=>{ if(a.aparte||!a.potrero) return; const m=/\(([^)]+)\)/.exec(String(a.clasif||'')); if(!m) return; const d1=apDestino(a.potrero), d2=apDestino(m[1]); if(d1&&d2&&(d1.tipo!==d2.tipo||d1.local!==d2.local)) /* la clasificación no trae el lote */ out.push({ ide:a.ide||'', potrero:String(a.potrero), clasif:String(a.clasif), usado:apTxt(d1), otro:apTxt(d2) }); }); return out; }
+/* v4.17.1: columna «Sanitacion» de la báscula (vacunas del aparte) */
+function apSanit(){ const m=new Map(); apAnimales().forEach(a=>{ const t=String(a.sanitacion||'').trim(); if(t) m.set(t,(m.get(t)||0)+1); }); return [...m.entries()].sort((x,y)=>y[1]-x[1]).map(([texto,n])=>({texto, cabezas:n})); }
 function apCalc(){ const out={ grupos:new Map(), sin:new Map(), total:0 };
   apAnimales().forEach(a=>{ out.total++; const raw=apValor(a); const k=apKey(raw); let d=apDestino(raw), fuente='archivo'; if(!d && AP.map[k]){ d=AP.map[k]; fuente=AP.map[k].fuente||'ia'; }
     if(!d){ const s=out.sin.get(k)||{raw:String(raw||'').trim(), n:0, ides:[]}; s.n++; s.ides.push(a.ide); out.sin.set(k,s); return; }
@@ -6966,9 +6972,11 @@ function apPintar(){ const box=$('aparte-res'); if(!box) return; if(tipo!=='apar
   let h='<table class="ap-tabla"><tr><th>Destino</th><th class="r">Cab.</th><th class="r">Peso medio</th></tr>'+R.grupos.map(g=>{ const ia=g.fuentes.has('ia'), man=g.fuentes.has('manual'); const lh=g.d.tipo==='conf'?loteHoy(g.d.local):''; const aviso=(g.d.tipo==='conf'&&g.d.lote&&lh&&!new RegExp('\\b0*'+g.d.lote+'\\b').test(lh))?'<br><small style="color:var(--warn)">en el BovinOS la baia tiene '+opH(lh)+'</small>':'';
     return '<tr><td>'+ico[g.d.tipo]+' '+opH(apTxt(g.d))+(ia?'<span class="ap-tag ia">IA</span>':'')+(man?'<span class="ap-tag">a mano</span>':'')+aviso+'</td><td class="r">'+fmtN(g.n)+'</td><td class="r">'+pm(g)+'</td></tr>'; }).join('')
     +'<tr class="tot"><td>Total ubicados</td><td class="r">'+fmtN(R.total-R.sin.reduce((a,s)=>a+s.n,0))+'</td><td></td></tr></table>';
+  { const cf=apConflictos(); if(cf.length) h+='<div class="msg warn" style="margin-top:8px">⚠️ '+fmtN(cf.length)+' animal'+(cf.length>1?'es':'')+' con «Potrero actual» distinto de la «Clasificación». Se usó el Potrero actual:<br><small>'+cf.slice(0,8).map(x=>opH(String(x.ide).slice(-6)||'sin IDE')+': '+opH(x.usado)+' (clasificación '+opH(x.otro)+')').join('<br>')+(cf.length>8?'<br>…':'')+'</small></div>'; }
+  { const sn=apSanit(); if(sn.length) h+='<div class="hint" style="margin-top:8px">💉 Sanitación en la planilla: '+sn.map(x=>opH(x.texto)+' '+fmtN(x.cabezas)).join(' · ')+'. Queda anotada en cada animal (hoja de medicamentos).</div>'; }
   if(R.sin.length){ const nSin=R.sin.reduce((a,s)=>a+s.n,0);
     h+='<div class="ap-sin"><b>⚠ '+fmtN(nSin)+(nSin===1?' animal sin destino':' animales sin destino')+'</b><span class="hint">El app no reconoce estos apartes. '+(AP.ia.estado==='leyendo'?'⟳ La IA los está ubicando…':AP.ia.msg?opH(AP.ia.msg):'Toque «🤖 Ubicar con IA» o escriba el destino (ej.: P-A37, R-C01A, C-H09/358).')+'</span>'
-      +R.sin.map((s,i)=>'<div class="fila"><span><b>'+opH(s.raw||'(vacío)')+'</b> · '+fmtN(s.n)+' cab</span><input type="text" class="upper" data-apman="'+i+'" placeholder="P-A37 · R-C01A · C-H09/358" autocomplete="off" autocapitalize="characters"></div>').join('')
+      +R.sin.map((s,i)=>{ const hijos=apHijos(s.raw); return '<div class="fila"><span><b>'+opH(s.raw||'(vacío)')+'</b> · '+fmtN(s.n)+' cab'+(hijos.length>1?'<br><small>hoy dividido en '+hijos.map(opH).join(' y ')+'</small>':'')+'</span><input type="text" class="upper" data-apman="'+i+'" placeholder="P-A37 · R-C01A · C-H09/358" autocomplete="off" autocapitalize="characters"></div>'; }).join('')
       +'<div class="row"><button class="btn ia" type="button" id="btn-ap-ia"'+(AP.ia.estado==='leyendo'?' disabled':'')+'>🤖 Ubicar con IA</button></div></div>'; }
   if(!conf) h+='<div class="hint">Sin la foto del confinamiento en este teléfono: las baias se reconocen por el mapa de los corrales.</div>';
   box.innerHTML=h;
@@ -7046,6 +7054,7 @@ function corralValidar(e){
 }
 function corralInconformidades(){ const out=[];
   if(tipo==='salida_faena' && balanza){ const bs=faeBaiasArchivo(); const esc=faeBaiaEscrita(); if(bs.size && esc && !(bs.size===1 && bs.has(esc))) out.push({ id:'baia_planilla', volver_a:'f-destino-piquete', titulo:'la baia escrita ('+hxBaiaTxt(esc)+') no coincide con la de la planilla ('+[...bs.keys()].map(hxBaiaTxt).join(', ')+')', detalle:'Animales por baia en la planilla: '+[...bs.entries()].map(([b,n])=>hxBaiaTxt(b)+' '+n).join(' · ')+'. Corrija la baia escrita o explique (por ejemplo, el camión juntó animales de dos baias).' }); }
+  if(tipo==='aparte_corral' && balanza){ const cf=apConflictos(); if(cf.length) out.push({ id:'ap_conflicto', volver_a:'aparte-res', titulo:cf.length+' animal'+(cf.length>1?'es':'')+' con «Potrero actual» distinto de la «Clasificación»', detalle:cf.slice(0,12).map(x=>(x.ide||'sin IDE')+': potrero '+x.potrero+' × clasificación '+x.clasif).join(' · ')+(cf.length>12?' …':'')+'. Se usó el Potrero actual. Si alguno fue a otro lugar, corríjalo en la báscula o explíquelo aquí.' }); }
   return out; }
 function corralAplicar(r){ const d=r.datos=r.datos||{}; if(tipo==='descarga_camion'||tipo==='aparte_corral'){ if(CURRAL.d) CURRAL.d.t=0; try{ const g=curralGuardado(); if(g){ g.t=0; localStorage.setItem('manejo.curral', JSON.stringify(g)); } }catch(e){} } /* el número del inicio se vuelve a pedir */
   if(tipo==='descarga_camion'){ r.lote_controlpasto='CURRAL'; r.piquete='CURRAL'; Object.assign(d,{ destino_lote:'CURRAL', destino_piquete:'CURRAL', destino:'CURRAL · pendiente de aparte' });
@@ -7058,7 +7067,7 @@ function corralAplicar(r){ const d=r.datos=r.datos||{}; if(tipo==='descarga_cami
     Object.assign(d,{ propiedad:null, propietario:null, origen_tipo:null, origen_sistema:null, origen_lote:'CURRAL', origen_piquete:null, origen:'CURRAL (descargas pendientes de aparte)', destino_lote:null, destino_piquete:null,
       destino:'Aparte: '+res.grupos.map(g=>apTxt(g.d)+' '+g.n).join(' · ')+(res.sin.length?' · sin destino '+res.sin.reduce((a,s)=>a+s.n,0):''),
       apartes:res.grupos.map(g=>({ tipo:g.d.tipo, local:g.d.local, lote:g.d.lote||null, rip:g.d.rip||null, destino:apTxt(g.d), cabezas:g.n, peso_promedio_kg:g.pesos.length?+(g.pesos.reduce((a,b)=>a+b,0)/g.pesos.length).toFixed(1):null, fuente:[...g.fuentes].join('+') })),
-      sin_destino:res.sin.map(s=>({ valor:s.raw, cabezas:s.n })), aparte_map:Object.assign({},AP.map) }); }
+      sin_destino:res.sin.map(s=>({ valor:s.raw, cabezas:s.n })), aparte_map:Object.assign({},AP.map), sanitacion:apSanit(), conflictos_potrero:apConflictos() }); }
   if(tipo==='salida_faena'){ const bs=faeBaiasArchivo(); d.baia_planilla=bs.size?[...bs.entries()].map(([b,n])=>({baia:b, cabezas:n})):null; const hs=faeHallazgos(); d.hallazgos=hs.length?hs.map(x=>Object.assign({},x,{enfermedad:x.enfermedad||x.nota})):null; d.hallazgos_map=Object.assign({},FAE.map); }
 }
 function corralKvRows(r, rows){ const d=r.datos||{};
