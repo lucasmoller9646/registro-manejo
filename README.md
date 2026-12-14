@@ -1,9 +1,30 @@
-# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.17.2
+# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.19.0
 
-App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza y escore de heces.
+App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza, escore de heces y escore de lama.
 
 Abrir en el celular: https://ypoti.com/apps/manejo/ y agregar a la pantalla de inicio (la dirección vieja https://lucasmoller9646.github.io/registro-manejo/ sigue funcionando y avisa de la mudanza).
 La URL del servidor y el correo de trazabilidad ya vienen configurados dentro del app: no hay que configurar nada en cada teléfono.
+
+## Novedades 4.19.0 (app y servidor)
+- **🔔 Avisos por tipo de registro** (📬 Envíos automáticos › pestaña 🔔 Avisos, solo administración): cada tipo se pone en **en el momento** (WhatsApp con el PDF enseguida), **solo en el resumen** del día o **no avisar**.
+- Por defecto, las **transferencias de ganado** avisan en el momento a la estancia de **origen** y a la de **destino**: pedido (solicitud de transferencia), envío (salida a otra estancia de la empresa, por «estancia de la empresa» o por el código de destino de la COTA) y llegada (entrada o descarga de un traslado interno). Todo lo demás va al resumen del día.
+- **Resumen del día** (19:00 por defecto, se cambia en la misma pestaña): un PDF con íconos (tarjetas de registros, cabezas que entraron y salieron, muertes, nacimientos, medicados, inconformidades, y cada registro por tipo con su enlace al PDF) y un WhatsApp corto. Cada estancia recibe el suyo (las personas de esa estancia, sin los tratoristas, y los contactos de «Avisos de la Ypoti» y parecidos); la gestión (quien tiene todas las estancias, y los contactos de los avisos de todas) recibe uno con todas, con una tabla por estancia. Correo a quien tenga correo en los contactos. Sin registros en el día, no sale nada. Botones «👁 Ver el de hoy» y «📤 Mandar ahora».
+- Configuración en la Propiedad del script `AVISOS_TIPOS` (la escribe el app). Historial: `envios_historial` (informe `resumen_diario`).
+
+## Novedades 4.18.3 (app y servidor)
+- **Escore de lama: siempre 3 fotos por baia**, de costado. Cada foto tiene su nota: la IA la da y la persona la corrige tocando otro número, o la pone antes sin esperar a la IA. La nota de la baia es la **media de las 3** (redondeada para el color y la situación; la media con decimales queda en la hoja). Hoja `escore_lama`: columnas nuevas `nota_media` y `notas_fotos`; `fuente` puede ser IA, persona o «IA + persona».
+
+## Novedades 4.18.2 (app y servidor)
+- **Escore de lama: una sola foto por baia**, de costado, de un animal con suciedad media (que represente la baia), con las patas enteras. La IA da la nota de esa foto; la persona puede tocar la nota igual que antes. Animal de referencia con las líneas ajustadas: la 2 en la mitad de la caña y la 3 en la mitad de la rodilla. Los registros viejos con varias fotos siguen valiendo (promedio).
+
+## Novedades 4.18.1 (app y servidor)
+- **Escore de lama con 4 notas** (pedido del director del confinamiento: con 7 notas la evaluación visual confunde): 1 **Limpia** (barro hasta la corona), 2 **Sucia** (hasta la mitad de la caña), 3 **Muy sucia** (hasta la mitad de la rodilla), 4 **Emergencial** (panza). Nuevo animal de referencia con las 4 líneas. Si el barro queda entre dos líneas, la IA usa la nota de arriba.
+
+## Novedades 4.18.0 (app y servidor)
+- **🥾 Escore de lama** (solo Ypoti, confinamiento): una o más fotos por baia; la IA da la nota de 1 a 7 de cada foto comparando con el animal de referencia (1 Pezuña · 2 Corona · 3 Menudillo · 4 Media caña · 5 Rodilla · 6 Sobre rodilla · 7 Panza). La nota de la baia es el promedio redondeado de las fotos; la persona puede tocar la nota (sin señal o sin esperar a la IA) y esa vale. Sin señal la IA lee las fotos después.
+- Hoja `escore_lama` (una fila por baia), fotos en Drive (`fotos_escore_lama_<fecha>_<id>`), PDF del registro y informe del período en «📑 Generar informes › 🥾 Escore de lama»: resumen por nota, baias vencidas (> 7 días sin evaluar), mapa pintado del confinamiento e historial.
+- Servidor: `leer_foto` clase `lama`, `lama_fotos`, `lama_historial`. Modelo: propiedad `ANTHROPIC_MODEL_LAMA` (opcional; si no, el de heces o claude-sonnet-4-5).
+- Mapas: Ybypora «29» → **19** y «Rio» → **PINDAY**; Santa Clara A17 dividido norte-sur en **A17** (este) y **A18** (oeste).
 
 ## Novedades 4.17.2 (solo el app; el servidor sigue en 4.17.1)
 - **Mapa de Santa Clara con los pastos nuevos.** El área nueva, que era un polígono único «B16-31», ahora está dividida como en el campo: B16 a B27 y «B28 Hasta B31» (en el archivo venía «C19»; quedó **B19**, como en el ControlPasto). B6 y B7 se redibujaron con las líneas nuevas: B7 crece hacia el norte y el este (62,3 ha) y B6 hacia el norte (59,7 ha). El resto de la estancia no cambia. Santa Clara queda con 46 piquetes.
