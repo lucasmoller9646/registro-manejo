@@ -1,9 +1,12 @@
-# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.17.1
+# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.17.2
 
 App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza y escore de heces.
 
 Abrir en el celular: https://ypoti.com/apps/manejo/ y agregar a la pantalla de inicio (la dirección vieja https://lucasmoller9646.github.io/registro-manejo/ sigue funcionando y avisa de la mudanza).
 La URL del servidor y el correo de trazabilidad ya vienen configurados dentro del app: no hay que configurar nada en cada teléfono.
+
+## Novedades 4.17.2 (solo el app; el servidor sigue en 4.17.1)
+- **Mapa de Santa Clara con los pastos nuevos.** El área nueva, que era un polígono único «B16-31», ahora está dividida como en el campo: B16 a B27 y «B28 Hasta B31» (en el archivo venía «C19»; quedó **B19**, como en el ControlPasto). B6 y B7 se redibujaron con las líneas nuevas: B7 crece hacia el norte y el este (62,3 ha) y B6 hacia el norte (59,7 ha). El resto de la estancia no cambia. Santa Clara queda con 46 piquetes.
 
 ## Novedades 4.17.1 (app y servidor 4.17.1)
 - **Aparte con los archivos reales de la báscula (Tru-Test).** Un pasto escrito solo («A17», «A22») ya no se confunde con una baia (las baias van de 01 a 10). Un pasto que hoy está dividido («A31» → A31a y A31b) queda sin destino y el app pregunta a cuál fue. Si «Potrero actual» y «Clasificación» dicen lugares distintos, se usa el Potrero actual y queda una inconformidad para justificar. La columna «Sanitacion» (vacunas del aparte) se guarda en cada animal y en la hoja de medicamentos, con el texto tal cual.
