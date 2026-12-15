@@ -1,9 +1,19 @@
-# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.20.0
+# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.21.1
 
 App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza, escore de heces y escore de lama.
 
 Abrir en el celular: https://ypoti.com/apps/manejo/ y agregar a la pantalla de inicio (la dirección vieja https://lucasmoller9646.github.io/registro-manejo/ sigue funcionando y avisa de la mudanza).
 La URL del servidor y el correo de trazabilidad ya vienen configurados dentro del app: no hay que configurar nada en cada teléfono.
+
+## Novedades 4.21.1 (solo el app; el servidor sigue en 4.21.0)
+- **Informe de lluvias en una sola página**: resumen arriba; a la izquierda el acumulado por pluviómetro (y la media de la estancia cuando tiene más de uno) con barras del acumulado; a la derecha el gráfico de lluvia por día con la línea del acumulado; abajo la grilla día por día (una fila por pluviómetro, coloreada por los mm; con más de 45 días, por semana).
+- Pluviómetros: los cargan los propios usuarios con «＋ Otro: escribir el nombre» (queda en la lista para todos); si la estancia todavía no tiene ninguno, el app abre directo el campo del nombre.
+
+## Novedades 4.21.0 (app y servidor)
+- **🌧️ Lluvia (pluviómetro)**: nuevo registro para todas las estancias. Se elige el pluviómetro de la estancia (o «＋ Otro» y se escribe el nombre, que queda en la lista), cuántos mm marca, si se vació después de leer y una foto opcional. Si la lectura anterior de ese pluviómetro quedó sin vaciar, la lluvia es la diferencia: el app lo muestra al cargar y el servidor lo recalcula en la hoja `lluvias` (también si las lecturas llegan desordenadas o se edita una); si marca menos que la anterior sin vaciar, toma la lectura entera y lo avisa.
+- Lista de pluviómetros por estancia en 📬 Envíos automáticos › ⚙ Parámetros (con las últimas lecturas).
+- **Informe de lluvias** (📑 Generar informes › 🌧️ Lluvias): período elegido; acumulado por pluviómetro y por estancia (media de cada día), días con lluvia, mayor lluvia, gráfico de barras por día con la línea del acumulado y tabla día por día por estancia. Quien tiene todas las estancias puede pedir «Todas las estancias».
+- El tipo «Lluvia» entra en 🔔 Avisos (por defecto, en el resumen del día).
 
 ## Novedades 4.20.0 (app y servidor)
 - **La RIP en la guía de la estancia de la Ypoti**: los pastos con lotes de la RIP del Bovino.OS tienen el borde verde agua y, abajo del nombre, «RIP N cab». Al tocar el pasto: la ficha de cada lote (dueño, categoría, dieta y fase, días de comedero y de trato, consumo de MS en kg/cab/día y en % del peso vivo, peso estimado y de salida, faena prevista, lectura de comedero, señales) y el botón «🍽 Detalle del trato» con el consumo día por día y la curva. Sin pasto elegido, el resumen de la RIP (cabezas, lotes, pastos y los potreros del Bovino.OS que no están en el mapa). El PDF de la guía de la Ypoti suma la tabla de la RIP. El potrero del Bovino.OS se busca en el mapa: PA13B → A13, PC01A → C1A, «A29-30» cubre A29 y A30.
