@@ -1,9 +1,13 @@
-# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.19.0
+# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.20.0
 
 App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza, escore de heces y escore de lama.
 
 Abrir en el celular: https://ypoti.com/apps/manejo/ y agregar a la pantalla de inicio (la dirección vieja https://lucasmoller9646.github.io/registro-manejo/ sigue funcionando y avisa de la mudanza).
 La URL del servidor y el correo de trazabilidad ya vienen configurados dentro del app: no hay que configurar nada en cada teléfono.
+
+## Novedades 4.20.0 (app y servidor)
+- **La RIP en la guía de la estancia de la Ypoti**: los pastos con lotes de la RIP del Bovino.OS tienen el borde verde agua y, abajo del nombre, «RIP N cab». Al tocar el pasto: la ficha de cada lote (dueño, categoría, dieta y fase, días de comedero y de trato, consumo de MS en kg/cab/día y en % del peso vivo, peso estimado y de salida, faena prevista, lectura de comedero, señales) y el botón «🍽 Detalle del trato» con el consumo día por día y la curva. Sin pasto elegido, el resumen de la RIP (cabezas, lotes, pastos y los potreros del Bovino.OS que no están en el mapa). El PDF de la guía de la Ypoti suma la tabla de la RIP. El potrero del Bovino.OS se busca en el mapa: PA13B → A13, PC01A → C1A, «A29-30» cubre A29 y A30.
+- **Sanidad, mortandad y morbilidad: el confinamiento como otra estancia**, «Confinamiento Ypoti»: los registros de la Ypoti con lugar = confinamiento (baia), las entradas al confinamiento y las salidas a faena. Aparece para elegir después de la Ypoti en el informe de sanidad y mortandad y en el sanitario; en los informes automáticos sale como fila aparte (también en los envíos solo de la Ypoti). Su rodeo sale del Bovino.OS (cabezas en los corrales; la hoja `confinamiento_envios` guarda ahora `cabezas en corrales` en cada foto para el stock medio). La Ypoti queda solo con el pasto.
 
 ## Novedades 4.19.0 (app y servidor)
 - **🔔 Avisos por tipo de registro** (📬 Envíos automáticos › pestaña 🔔 Avisos, solo administración): cada tipo se pone en **en el momento** (WhatsApp con el PDF enseguida), **solo en el resumen** del día o **no avisar**.
