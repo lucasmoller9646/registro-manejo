@@ -647,7 +647,7 @@ input.ia-leyendo::placeholder{color:var(--brand);font-weight:600}
 .par-causa{display:grid;grid-template-columns:1fr 150px;gap:6px;align-items:center;font-size:14px;padding:3px 0;border-bottom:1px solid var(--line)}
 .par-causa select{font-size:13px;padding:4px}
 html.rol-tratorista #btn-new, html.rol-tratorista #btn-solicitud, html.rol-tratorista #btn-envios, html.rol-tratorista #btn-supl{display:none !important}
-html.rol-tratorista #btn-informes, html.rol-tratorista #btn-ia, html.rol-tratorista #btn-conf{display:none !important}
+html.rol-tratorista #btn-informes, html.rol-tratorista #btn-ia, html.rol-tratorista #btn-conf, html.rol-tratorista #btn-lluvias{display:none !important}
 .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.home-grid .btn.big{margin:0;min-height:64px;font-size:16px;padding:10px 8px}.home-grid .btn.hidden{display:none}
 html:not(.rol-tratorista) #btn-trato, html:not(.rol-tratorista) #btn-diesel{display:none !important}
 .btn-pegar{flex:0 0 auto !important;width:auto !important;padding-inline:12px !important}
@@ -748,6 +748,46 @@ html.pc #mapa-modal .bar.abajo > .row{position:sticky;bottom:-14px;background:#1
 .cmp-pend.sel{border-color:var(--accent,#0b5d3b)}.cmp-pend.sel.ok{background:color-mix(in srgb,var(--ok,#1e8a4c) 8%,transparent)}.cmp-pend.sel.fuera{border-color:var(--warn,#c27a00);background:color-mix(in srgb,var(--warn,#c27a00) 10%,transparent)}
 .cmp-pend .cp-q{font-size:15px}.cmp-pend .cp-alerta{color:var(--warn,#b36b00);font-weight:600;font-size:13px}.cmp-pend .cp-okq{color:var(--ok,#1e8a4c);font-size:13px;font-weight:600}
 .seg-funcion{flex-wrap:wrap}.seg-funcion button{flex:1 1 30%}
+
+/* v4.22.0 lluvias */
+.ll-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ll-btns button{min-height:46px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:10px;font:inherit;font-weight:600;font-size:14px;padding:6px 8px;line-height:1.2}
+.ll-btns button.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.ll-btns button.otro{border-style:dashed;color:var(--ink-2);font-weight:500}
+.ll-mm{display:flex;align-items:stretch;gap:0;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--surface)}
+.ll-mm .btn{border:0;border-radius:0;flex:0 0 64px;width:64px!important;min-width:0;min-height:64px;font-size:26px;background:var(--surface-2);color:var(--ink);padding:0}
+.ll-mm input{flex:1 1 auto;width:auto!important;min-width:0;border:0!important;box-shadow:none!important;display:block;text-align:center;font-size:34px;font-weight:700;padding:10px 4px;background:transparent;color:var(--ink)}
+.ll-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.ll-chips button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 0;font:inherit;font-weight:600}
+.ll-chips button:active{background:var(--brand-soft)}
+.ll-res{font-size:13px;color:var(--ink-2);background:var(--surface-2);border-radius:8px;padding:8px 10px;line-height:1.5}
+.ll-res:empty{display:none}
+.ll-item{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:4px solid #1F5A7A;border-radius:10px;padding:10px 12px}
+.ll-item .t{flex:1;min-width:0}.ll-item b{font-size:15px}.ll-item small{display:block;color:var(--ink-3);font-size:12.5px}
+.ll-item .mm{font-size:20px;font-weight:700;white-space:nowrap}.ll-item .mm span{font-size:12px;font-weight:500;color:var(--ink-3)}
+.ll-item .del{color:var(--bad);font-size:12.5px;background:none;border:0;padding:4px 0 0;font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline}
+.ll-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ll-kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
+.ll-kpi .l{font-size:11.5px;color:var(--ink-3)}.ll-kpi .v{font-size:20px;font-weight:700;margin-top:2px;color:var(--ink)}.ll-kpi .s{font-size:11.5px;color:var(--ink-2)}
+.ll-card h4{margin:0 0 6px;font-size:14.5px;color:var(--brand)}
+.ll-card .nota{font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.4}
+.ll-tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ll-t{border-collapse:collapse;font-size:12px;width:100%;font-variant-numeric:tabular-nums}
+.ll-t th{background:var(--brand-deep);color:#fff;font-weight:600;padding:5px 6px;text-align:right;white-space:nowrap}
+.ll-t th:first-child,.ll-t td:first-child{text-align:left;position:sticky;left:0;background:inherit}
+.ll-t td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface);color:var(--ink)}
+.ll-t th:first-child{background:var(--brand-deep)}
+.ll-t tr.prom td{background:var(--brand-soft);font-weight:700}
+.ll-t td.tot{font-weight:700}
+.ll-svg{width:100%;height:auto;display:block}
+.ll-svg text{fill:var(--ink-2);font-family:system-ui,sans-serif}
+.ll-svg .val{fill:var(--ink);font-weight:600}
+.ll-svg .grid{stroke:var(--line);stroke-width:1}
+.ll-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink-2);margin-top:4px}
+.ll-leg button{background:none;border:0;padding:2px 0;font:inherit;color:inherit;display:flex;align-items:center;gap:5px;cursor:pointer}
+.ll-leg button.off{opacity:.35;text-decoration:line-through}
+.ll-leg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.ll-tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;padding:6px 8px;border-radius:6px;line-height:1.4;max-width:220px;display:none}
 </style>
 
 <script>/* v4.14.0: modo PC antes de pintar (sin parpadeo) */try{(function(){var m=localStorage.getItem('manejo.pantalla')||'auto';if(m==='pc'||(m==='auto'&&window.matchMedia&&matchMedia('(min-width: 900px) and (min-height: 560px)').matches))document.documentElement.classList.add('pc');})();}catch(e){}</script>
@@ -834,6 +874,7 @@ html.pc #mapa-modal .bar.abajo > .row{position:sticky;bottom:-14px;background:#1
         <button class="btn big hidden" id="btn-conf" type="button" style="border-color:var(--brand);color:var(--brand)">🐂 Guía del confinamiento</button>
         <button class="btn big" id="btn-informes" type="button" style="border-color:var(--brand);color:var(--brand)">📑 Generar informes</button>
         <button class="btn big" id="btn-ia" type="button" style="border-color:#5B3FA0;color:#5B3FA0">🤖 IA</button>
+        <button class="btn big" id="btn-lluvias" type="button" style="border-color:#1F5A7A;color:#1F5A7A">🌧️ Lluvias</button>
       </div>
       <button class="btn big" id="btn-solicitud" style="border-color:var(--solicitud_transferencia);color:var(--solicitud_transferencia)">📨 Solicitud de transferencia</button>
       <button class="btn big" id="btn-supl" type="button" style="border-color:#8A6414;color:#8A6414">🌾 Plan de suplementación</button>
@@ -864,6 +905,29 @@ html.pc #mapa-modal .bar.abajo > .row{position:sticky;bottom:-14px;background:#1
   </section>
 
   <!-- ENVÍOS AUTOMÁTICOS (solo administración) -->
+  <section class="screen" id="scr-lluvias">
+    <div class="stack">
+      <div class="row" style="gap:8px"><button class="btn primary" type="button" id="ll-nueva" style="flex:1">＋ Registrar lluvia</button><button class="btn" type="button" id="ll-recargar" title="Actualizar" style="flex:0 0 60px;width:60px">↻</button></div>
+      <div class="seg" role="tablist" id="ll-tabs"><button type="button" class="on" data-ll-tab="graf">📊 Gráficos</button><button type="button" data-ll-tab="hist">📋 Historial</button></div>
+      <div id="ll-msg" class="msg hidden"></div>
+      <div id="ll-pan-hist" class="stack hidden">
+        <div class="card stack">
+          <div class="row" style="gap:8px"><label class="f" style="flex:1"><span>Desde</span><input type="date" id="ll-h-desde"></label><label class="f" style="flex:1"><span>Hasta</span><input type="date" id="ll-h-hasta"></label></div>
+          <label class="f"><span>Estancia / pluviómetro</span><select id="ll-h-lugar"></select></label>
+          <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" type="button" id="ll-h-xls">⬇ Excel</button><button class="btn small" type="button" id="ll-h-pdf">⬇ PDF</button></div>
+          <div id="ll-h-res" class="ll-res"></div>
+        </div>
+        <div id="ll-h-lista" class="list"></div>
+      </div>
+      <div id="ll-pan-graf" class="stack">
+        <div class="card stack">
+          <div class="row" style="gap:8px"><label class="f" style="flex:0 0 96px"><span>Año</span><select id="ll-g-anio"></select></label><label class="f" style="flex:1;min-width:0"><span>Estancia / pluviómetro</span><select id="ll-g-lugar"></select></label></div>
+          <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" type="button" id="ll-g-xls">⬇ Excel</button><button class="btn small" type="button" id="ll-g-pdf">⬇ PDF con gráficos</button></div>
+        </div>
+        <div id="ll-g-cont" class="stack"></div>
+      </div>
+    </div>
+  </section>
   <section class="screen" id="scr-envios">
     <div class="stack">
       <div class="seg" role="tablist"><button type="button" class="on" data-env-tab="prog">📬 Envíos</button><button type="button" data-env-tab="cont">👥 Contactos</button><button type="button" data-env-tab="av">🔔 Avisos</button><button type="button" data-env-tab="hist">🕓 Historial</button><button type="button" data-env-tab="par">⚙ Parámetros</button></div>
@@ -1353,9 +1417,9 @@ html.pc #mapa-modal .bar.abajo > .row{position:sticky;bottom:-14px;background:#1
       <!-- PÉRDIDA DE BOTÓN -->
       <div id="grp-lluvia" class="stack">
         <div class="card stack">
-          <label class="f"><span class="req">Pluviómetro</span><select id="f-pluvio"></select><span class="hint" id="pluvio-lista-hint"></span></label>
+          <div class="f"><span class="req">Pluviómetro</span><div class="ll-btns" id="ll-pluvio-btns"></div><select id="f-pluvio" class="hidden" aria-hidden="true" tabindex="-1"></select><span class="hint" id="pluvio-lista-hint"></span></div>
           <label class="f" id="wrap-pluvio-otro" style="display:none"><span class="req">Nombre del pluviómetro</span><input type="text" id="f-pluvio-otro" maxlength="60" placeholder="Ej.: Sede, Potrero 12, Corral" autocomplete="off"><span class="hint">Un nombre que todos reconozcan (ej.: «Sede», «Potrero 12»). Queda en la lista de la estancia para todos los usuarios.</span></label>
-          <label class="f"><span class="req">¿Cuántos mm marca?</span><input type="text" id="f-lluvia-mm" inputmode="decimal" placeholder="Ej.: 23" autocomplete="off"><span class="hint">Lo que se lee en el pluviómetro, en milímetros (0 si está seco).</span></label>
+          <div class="f"><span class="req">Milímetros (mm) que marca</span><div class="ll-mm"><button type="button" class="btn" id="ll-menos" aria-label="Restar 1 mm">−</button><input type="text" id="f-lluvia-mm" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Milímetros"><button type="button" class="btn" id="ll-mas" aria-label="Sumar 1 mm">＋</button></div><div class="ll-chips" id="ll-chips"><button type="button" data-mm="5">5</button><button type="button" data-mm="10">10</button><button type="button" data-mm="20">20</button><button type="button" data-mm="30">30</button><button type="button" data-mm="50">50</button><button type="button" data-mm="80">80</button></div><span class="hint">Lo que se lee en el pluviómetro (0 si está seco). Toque un número para cargarlo rápido o use − / ＋.</span></div>
           <div class="f"><span class="req">¿Lo vació después de leer?</span><div class="seg" id="seg-pluvio-vacio"><button type="button" data-v="si">Sí, lo vacié</button><button type="button" data-v="no">No, quedó con el agua</button></div>
             <span class="hint">Si no lo vacía, la próxima lectura de este pluviómetro descuenta lo que marca hoy.</span></div>
           <div id="pluvio-calc" class="msg hidden"></div>
@@ -3116,7 +3180,7 @@ async function makeSanitarioPdf(w, S, extra){ extra=extra||{};
 <script>
 (function(){
 'use strict';
-const APP_VERSION = '4.21.1';
+const APP_VERSION = '4.22.1';
 const ESQUEMA = 'manejo-ypoti/3.7';
 const ESTANCIAS = ['Ypoti','Ybypora','Cafetalera','La Esperanza','Santa Clara','Lusipar','Oro Verde','Santa Maria','Cielo Azul','Bella Vista','Cerro Memby'];
 const OTRA = 'Otra…';
@@ -3200,7 +3264,7 @@ function logEntry(w, accion, detalle){ w.historial=w.historial||[]; w.historial.
 /* ---------- ui helpers ---------- */
 let toastT;
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2800); }
-function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id===id)); window.scrollTo(0,0); $('actionbar').style.display = (id==='scr-form')?'block':'none'; $('hdr-title').textContent = id==='scr-config' ? 'Configuración' : id==='scr-envios' ? (USR&&USR.rol==='administrador'&&usrTodas()?'Envíos automáticos':'Mis informes por WhatsApp') : id==='scr-done' ? (doneW&&doneW.registro&&esSolicitud(doneW.registro.tipo_evento)?'Solicitud de transferencia':'Registro guardado') : (id==='scr-form'&&document.body.classList.contains('modo-solicitud'))?'Solicitud de transferencia':'Registro de manejo'; $('btn-config').textContent = id==='scr-home' ? '⚙' : '⌂'; $('btn-config').style.display = (id==='scr-login'||id==='scr-crear') ? 'none' : ''; if(actPendiente) setTimeout(aplicarActualizacion, 600); }
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id===id)); window.scrollTo(0,0); $('actionbar').style.display = (id==='scr-form')?'block':'none'; $('hdr-title').textContent = id==='scr-config' ? 'Configuración' : id==='scr-lluvias' ? 'Lluvias' : id==='scr-envios' ? (USR&&USR.rol==='administrador'&&usrTodas()?'Envíos automáticos':'Mis informes por WhatsApp') : id==='scr-done' ? (doneW&&doneW.registro&&esSolicitud(doneW.registro.tipo_evento)?'Solicitud de transferencia':'Registro guardado') : (id==='scr-form'&&document.body.classList.contains('modo-solicitud'))?'Solicitud de transferencia':'Registro de manejo'; $('btn-config').textContent = id==='scr-home' ? '⚙' : '⌂'; $('btn-config').style.display = (id==='scr-login'||id==='scr-crear') ? 'none' : ''; if(actPendiente) setTimeout(aplicarActualizacion, 600); }
 function fillSelect(sel, opts, placeholder){ sel.innerHTML=''; if(placeholder){ const o=document.createElement('option'); o.value=''; o.textContent=placeholder; sel.appendChild(o);} opts.forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=v; sel.appendChild(o); }); }
 function setSeg(seg, v){ seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.v===v)); seg.dataset.value=v||''; }
 function updateNet(){ const p=$('netpill'); const on=navigator.onLine; p.textContent = on?'Con conexión':'Sin conexión'; p.classList.toggle('online',on); p.classList.toggle('offline',!on); }
@@ -3585,7 +3649,7 @@ function renderGroups(){ // qué bloques del paso 2 se ven, según el tipo y las
   sh('grp-animales', usaBalanza(tipo)); sh('wrap-cantidad', usaBalanza(tipo) && tipo!=='pesaje_simple'); $('grp-animales-title').textContent = tipo==='pesaje' ? 'Pesaje y conteo' : tipo==='pesaje_simple' ? 'Pesaje simple' : 'Animales'; const conIds=usaBalanza(tipo) && !esPesaje(tipo) && !ap; sh('wrap-modo-ids', conIds); sh('wrap-baston', conIds && segVal('seg-ids')==='baston'); $('lbl-bascula').textContent = tipo==='pesaje_simple' ? 'Archivos de la báscula (IDE y peso)' : tipo==='pesaje' ? 'Archivo de la báscula (IDE y peso)' : segVal('seg-ids')==='baston' ? 'Archivo de la báscula · da el peso a los del bastón' : 'Archivo de la báscula (IDE y peso) · cuentan todos'; $('hint-pesaje-simple').classList.toggle('hidden', tipo!=='pesaje_simple'); sh('grp-faltantes', tipo==='pesaje');
   sh('grp-destino-int', intens && !desc && !ap); $('lbl-destino-lote').textContent = (conf||faena) ? 'Lote Feed Manager' : 'Lote BovinOS'; $('lbl-destino-piquete').textContent = (conf||faena) ? 'Baia del confinamiento' : 'Baia / piquete RIP';
   $('ttl-destino-int').textContent = faena ? '¿De qué baia salen?' : '¿A qué lote y baia van?'; $('f-destino-piquete').placeholder = faena ? 'Baia de donde salen (ej.: F-08)' : 'Baia de destino'; $('f-destino-lote').placeholder = faena ? 'Lote de los animales (opcional)' : 'Lote de destino (opcional)'; sh('wrap-baia-mapa', conf||faena);
-  sh('grp-padroniza', esPadroniza(tipo)); sh('grp-heces', esHeces(tipo)); sh('grp-lama', esLama(tipo)); sh('grp-lluvia', esLluvia(tipo)); if(esLluvia(tipo)){ try{ llRender(); opCargarParametros().then(()=>{ if(esLluvia(tipo)) llRender(); }).catch(()=>{}); }catch(e){} } if(esLama(tipo)){ try{ lmRenderLista(); }catch(e){} } if(esHeces(tipo)){ hxRenderLista(); hxRenderSug(); hxCargarHist().then(()=>hxRenderSug()).catch(()=>{}); }
+  sh('grp-padroniza', esPadroniza(tipo)); sh('grp-heces', esHeces(tipo)); sh('grp-lama', esLama(tipo)); sh('grp-lluvia', esLluvia(tipo)); try{ $('f-obs').placeholder=esLluvia(tipo)?'Ej: granizo, tormenta, llovizna':'Algo más que deba saberse'; }catch(x){} if(esLluvia(tipo)){ try{ llRender(); opCargarParametros().then(()=>{ if(esLluvia(tipo)) llRender(); }).catch(()=>{}); }catch(e){} } if(esLama(tipo)){ try{ lmRenderLista(); }catch(e){} } if(esHeces(tipo)){ hxRenderLista(); hxRenderSug(); hxCargarHist().then(()=>hxRenderSug()).catch(()=>{}); }
   if(tipo==='mortalidad'||tipo==='medicamento'||tipo==='nacimiento'||tipo==='perdida_boton'||tipo==='pesaje'||esPadroniza(tipo)){ cargarBrincos(estanciaValue()).then(()=>{ ayudaBoton.refrescar(); ayudaCria.refrescar(); ayudaPerdida.refrescar(); medBrincoAyudas.forEach(x=>x.refrescar()); }); }
   sh('grp-muerte', tipo==='mortalidad'); sh('grp-nac', tipo==='nacimiento'); sh('grp-perdida', tipo==='perdida_boton');
   sh('grp-sol', esSolicitud(tipo)); if(esSolicitud(tipo)) solPrefill();
@@ -7475,7 +7539,7 @@ function llRender(){ const est=estanciaValue(); const sel=$('f-pluvio'); const c
   sel.innerHTML='<option value="">— Elegir pluviómetro —</option>'+l.map(n=>'<option value="'+llEsc(n)+'">'+llEsc(n)+'</option>').join('')+'<option value="__otro">＋ Otro: escribir el nombre</option>';
   if(cur && [...sel.options].some(o=>o.value===cur)) sel.value=cur; else if(cur && cur!=='__otro'){ sel.value='__otro'; $('f-pluvio-otro').value=cur; } else if(!cur && l.length===1) sel.value=l[0]; else if(!cur && !l.length) sel.value='__otro'; sel.dataset.v='';
   $('pluvio-lista-hint').textContent=l.length?'¿No está? Elija «＋ Otro» y escriba el nombre: queda en la lista para todos.':'Todavía no hay pluviómetros cargados en esta estancia: escriba el nombre del suyo abajo y queda en la lista para todos.';
-  $('wrap-pluvio-otro').style.display=sel.value==='__otro'?'flex':'none'; llCalcRender(); }
+  $('wrap-pluvio-otro').style.display=sel.value==='__otro'?'flex':'none'; llCalcRender(); try{ llBotones(); }catch(e){} }
 /* lluvia = lectura − la lectura anterior si quedó sin vaciar */
 function llCalc(){ const est=estanciaValue(), nm=llNombre(); const lec=llNum($('f-lluvia-mm').value); const u=llUltima(est,nm); const fecha=$('f-fecha').value||todayISO();
   const prev=u && String(u.fecha||'')<=fecha ? u : null; let base=prev && prev.vaciado==='no' && prev.lectura!=null ? Number(prev.lectura) : 0; let lluvia=lec==null?null:Math.round((lec-base)*10)/10; let aviso='';
@@ -7485,7 +7549,7 @@ function llCalcRender(){ const el=$('pluvio-calc'); if(!el) return; const c=llCa
   const p=c.prev; let t=p?'Última lectura de «'+llEsc(c.nm)+'»: <b>'+llF(p.lectura)+' mm</b> el '+fmtDate(String(p.fecha).slice(0,10))+(p.hora?' '+llEsc(p.hora):'')+' · '+(p.vaciado==='no'?'quedó <b>sin vaciar</b>':'se vació')+'.':'Primera lectura de «'+llEsc(c.nm)+'» en el app.';
   if(c.lec!=null) t+='<br>🌧 Lluvia: <b>'+llF(c.lluvia)+' mm</b>'+(c.base?' ('+llF(c.lec)+' − '+llF(c.base)+' de la lectura anterior)':'');
   if(c.aviso) t+='<br>⚠ '+llEsc(c.aviso); el.className='msg'+(c.aviso?' warn':''); el.innerHTML=t; }
-function llReset(){ $('f-pluvio').dataset.v=''; $('f-pluvio').value=''; $('f-pluvio-otro').value=''; $('f-lluvia-mm').value=''; setSeg($('seg-pluvio-vacio'),''); $('wrap-pluvio-otro').style.display='none'; $('pluvio-calc').className='msg hidden'; }
+function llReset(){ $('f-pluvio').dataset.v=''; $('f-pluvio').value=''; $('f-pluvio-otro').value=''; $('f-lluvia-mm').value=''; setSeg($('seg-pluvio-vacio'),''); $('wrap-pluvio-otro').style.display='none'; $('pluvio-calc').className='msg hidden'; try{ llBotones(); }catch(e){} }
 function llEstado(){ return { pluvio:llNombre(), mm:$('f-lluvia-mm').value, vacio:segVal('seg-pluvio-vacio') }; }
 function llRestaurar(s){ s=s||{}; $('f-pluvio').dataset.v=s.pluvio||''; $('f-lluvia-mm').value=s.mm||''; setSeg($('seg-pluvio-vacio'), s.vacio||''); }
 function llDesdeRegistro(r){ const d=r.datos||{}; return { pluvio:d.pluviometro||'', mm:d.lectura_mm!=null?String(d.lectura_mm).replace('.',','):'', vacio:d.vaciado||'' }; }
@@ -7571,6 +7635,258 @@ async function llPdf(w, J){ const {PDFDocument, StandardFonts, rgb}=window.PDFLi
 async function llGenerarInforme(w){ try{ const J=await envPedir({tipo:'lluvia_historial', estancia:w.est_pedida||w.estancia, desde:w.desde, hasta:w.hasta}, 120000); const bytes=await llPdf(w, J);
     w=await dbGet(w.id); if(!w) return; w.pdf=new Blob([bytes],{type:'application/pdf'}); w.cantidad=(J.filas||[]).length; w.estado='listo'; w.generado_en=new Date().toISOString(); w.actualizado_en=w.generado_en; await dbPut(w); renderHome(); toast('Informe de lluvias listo'); }
   catch(e){ const x=await dbGet(w.id); if(!x) return; const m=String(e.message||e); x.estado=/sin señal|conexi/i.test(m)?'pendiente':'error'; x.error=m; x.actualizado_en=new Date().toISOString(); await dbPut(x); renderHome(); } }
+/* ===================== v4.22.0: 🌧 Lluvias como el app «Registro de Lluvias» — pedido de Lucas, 16/12/2026 =====================
+   1) Registro: botones grandes con los pluviómetros de la estancia, número de mm grande con − / ＋ y atajos 5·10·20·30·50·80.
+   2) Pantalla «🌧️ Lluvias» (inicio): Gráficos (año y estancia/pluviómetro: totales, mismo período del año anterior, mes más lluvioso,
+      tabla mensual, barras contra el año anterior, una línea por año (mm o acumulado), promedio de todos los años, % de lluvia por mes,
+      comparación de pluviómetros, total del año por pluviómetro y tabla mes × pluviómetro) e Historial (período, lista, Excel, PDF, borrar).
+   Los datos: todas las lecturas (todos los años, también el histórico importado de la planilla de «Registro de Lluvias»). */
+var LL_MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'], LL_M3=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+var LL_PAL={ claro:['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'], oscuro:['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263'] };
+var LLD=null, LL_CACHE='manejo.lluvia.datos', llTab='graf', llModo='mm', llOcultos={};
+/* ---------- registro: botones de pluviómetro y mm ---------- */
+function llBotones(){ const sel=$('f-pluvio'), box=$('ll-pluvio-btns'); if(!sel||!box) return; const ops=[...sel.options].filter(o=>o.value);
+  box.innerHTML=ops.map(o=>'<button type="button" data-v="'+llEsc(o.value)+'" class="'+(o.value==='__otro'?'otro ':'')+(sel.value===o.value?'on':'')+'">'+llEsc(o.value==='__otro'?'＋ Otro':o.textContent)+'</button>').join(''); }
+(function(){ const box=$('ll-pluvio-btns'); if(box) box.addEventListener('click',ev=>{ const b=ev.target.closest('button[data-v]'); if(!b) return; const sel=$('f-pluvio'); sel.value=b.dataset.v; sel.dispatchEvent(new Event('input')); sel.dispatchEvent(new Event('change')); llBotones(); if(b.dataset.v==='__otro') setTimeout(()=>$('f-pluvio-otro').focus(),50); });
+  const mm=$('f-lluvia-mm'); const setMM=v=>{ mm.value=v==null?'':String(Math.max(0,Math.round(v*10)/10)).replace('.',','); mm.dispatchEvent(new Event('input')); mm.dispatchEvent(new Event('change')); dirty=true; };
+  const paso=d=>{ const n=llNum(mm.value); setMM((n==null?0:n)+d); };
+  if($('ll-menos')) $('ll-menos').addEventListener('click',()=>paso(-1)); if($('ll-mas')) $('ll-mas').addEventListener('click',()=>paso(1));
+  if($('ll-chips')) $('ll-chips').addEventListener('click',ev=>{ const b=ev.target.closest('button[data-mm]'); if(b) setMM(Number(b.dataset.mm)); }); })();
+/* ---------- datos ---------- */
+function llDark(){ const t=document.documentElement.dataset.theme; return t==='dark' || (t!=='light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+function llTema(pdf){ if(pdf) return { pal:LL_PAL.claro, ink:'#1B1F1B', ink2:'#4B534A', ink3:'#777F72', line:'#D6D3C7', prev:'#9AA7A0', surf:'#FFFFFF' };
+  const cs=getComputedStyle(document.documentElement); const g=(k,d)=>(cs.getPropertyValue(k)||'').trim()||d; const dk=llDark();
+  return { pal:dk?LL_PAL.oscuro:LL_PAL.claro, ink:g('--ink','#1B1F1B'), ink2:g('--ink-2','#4B534A'), ink3:g('--ink-3','#777F72'), line:g('--line','#D6D3C7'), prev:dk?'#6F7B75':'#9AA7A0', surf:g('--surface','#fff') }; }
+function llNorm(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'').toLowerCase(); }
+function llLbl(est, p){ return llNorm(p).indexOf(llNorm(est))>=0 ? p : est+' · '+p; }
+function llPrep(J){ const D={ filas:[], lug:{}, ests:{}, pluviometros:J.pluviometros||{}, puede_borrar:!!J.puede_borrar, ts:J.generado_en||new Date().toISOString() };
+  (J.filas||[]).forEach(a=>{ const f=Array.isArray(a)?{ e:a[0], p:a[1], f:a[2], mm:a[3], lec:a[4], vac:a[5], ev:a[6], obs:a[7], id:a[8], org:a[9] }:a; if(!f.e||!f.p||!f.f) return; f.mm=f.mm==null?0:Number(f.mm);
+    const k=f.e+'|'+f.p.toLowerCase(); f.k=k; D.filas.push(f); const L=D.lug[k]||(D.lug[k]={ k, est:f.e, p:f.p, dias:{}, ini:f.f, fin:f.f, n:0 }); L.dias[f.f]=(L.dias[f.f]||0)+f.mm; L.n++; if(f.f<L.ini) L.ini=f.f; if(f.f>L.fin) L.fin=f.f; });
+  Object.keys(D.lug).forEach(k=>{ const L=D.lug[k]; (D.ests[L.est]||(D.ests[L.est]=[])).push(k); });
+  const nEst=e=>(D.ests[e]||[]).length; Object.keys(D.lug).forEach(k=>{ const L=D.lug[k]; L.lbl=llLbl(L.est,L.p); });
+  D.orden=Object.keys(D.lug).sort((a,b)=>D.lug[a].est.localeCompare(D.lug[b].est)||D.lug[a].p.localeCompare(D.lug[b].p,'es',{numeric:true}));
+  D.color={}; D.orden.forEach((k,i)=>{ D.color[k]=i; }); D.filas.sort((a,b)=>(b.f+b.id).localeCompare(a.f+a.id)); D.nEst=nEst; return D; }
+async function llCargar(forzar){ if(!forzar && LLD && Date.now()-LLD._t<5*60000) return LLD;
+  if(!LLD){ try{ const c=JSON.parse(localStorage.getItem(LL_CACHE)||'null'); if(c && c.usr===(USR&&USR.codigo)){ LLD=llPrep(c.J); LLD._t=0; LLD._cache=true; } }catch(e){} }
+  if(!navigator.onLine){ if(LLD) return LLD; throw new Error('sin señal y todavía no hay lluvias guardadas en este celular'); }
+  const J=await envPedir({tipo:'lluvia_datos'}, 90000); LLD=llPrep(J); LLD._t=Date.now(); try{ localStorage.setItem(LL_CACHE, JSON.stringify({usr:USR&&USR.codigo, J})); }catch(e){} return LLD; }
+/* lluvia de un conjunto de pluviómetros entre d1 y d2: promedio de los pluviómetros que estaban funcionando (entre su primera y su última lectura) */
+function llHoy(){ return todayISO(); }
+function llValR(D, keys, d1, d2){ const hoy=llHoy(); if(d1>hoy) return null; if(d2>hoy) d2=hoy; let s=0, n=0;
+  keys.forEach(k=>{ const L=D.lug[k]; if(!L || L.ini>d2 || L.fin<d1) return; let t=0; for(const d in L.dias) if(d>=d1 && d<=d2) t+=L.dias[d]; s+=t; n++; }); return n?s/n:null; }
+function llMesR(y,m){ const a=y+'-'+pad(m+1)+'-01'; const b=y+'-'+pad(m+1)+'-'+pad(new Date(y,m+1,0).getDate()); return [a,b]; }
+function llSerie(D, keys, y, hastaMD){ return LL_MESES.map((_,m)=>{ let [a,b]=llMesR(y,m); if(hastaMD){ const lim=y+'-'+hastaMD; if(a>lim) return null; if(b>lim) b=lim; } return llValR(D, keys, a, b); }); }
+function llSum(s){ const v=s.filter(x=>x!=null); return v.length?v.reduce((a,b)=>a+b,0):null; }
+function llKeys(D, sel){ if(!sel || sel==='*') return D.orden.slice(); if(sel.indexOf('E:')===0) return (D.ests[sel.slice(2)]||[]).slice(); if(sel.indexOf('P:')===0) return D.lug[sel.slice(2)]?[sel.slice(2)]:[]; return []; }
+function llSelNombre(D, sel){ if(!sel||sel==='*') return 'Todas las estancias'; if(sel.indexOf('E:')===0){ const e=sel.slice(2); return e+((D.ests[e]||[]).length>1?' (promedio)':''); } const L=D.lug[sel.slice(2)]; return L?L.lbl:sel; }
+function llOpciones(D, conTodas){ const ests=Object.keys(D.ests).sort(); let h=(conTodas && ests.length>1)?'<option value="*">Todas las estancias (promedio)</option>':'';
+  ests.forEach(e=>{ const ks=D.ests[e].slice().sort((a,b)=>D.lug[a].p.localeCompare(D.lug[b].p,'es',{numeric:true})); if(ks.length===1) h+='<option value="P:'+llEsc(ks[0])+'">'+llEsc(D.lug[ks[0]].lbl)+'</option>';
+    else { h+='<option value="E:'+llEsc(e)+'">'+llEsc(e)+' (promedio de '+ks.length+')</option>'; ks.forEach(k=>{ h+='<option value="P:'+llEsc(k)+'"> '+llEsc(D.lug[k].lbl)+'</option>'; }); } }); return h; }
+function llN(x,d){ return x==null||Math.abs(x)<0.05?'':fmtN(x, d==null?(Math.abs(x-Math.round(x))<0.05?0:1):d); }
+/* ---------- modelo de los gráficos (números) ---------- */
+function llAnios(D, keys){ let a=9999; keys.forEach(k=>{ const L=D.lug[k]; if(L) a=Math.min(a, Number(L.ini.slice(0,4))); }); const hoy=Number(llHoy().slice(0,4)); const out=[]; for(let y=Math.min(a,hoy); y<=hoy; y++) out.push(y); return a===9999?[hoy]:out; }
+function llModelo(D, sel, Y){ const keys=llKeys(D, sel); const hoy=llHoy(); const yH=Number(hoy.slice(0,4)); const actual=Y===yH; const md=hoy.slice(5);
+  const M={ sel, keys, nombre:llSelNombre(D, sel), Y, actual, hoy };
+  M.serie=llSerie(D, keys, Y); M.total=llSum(M.serie);
+  const ds={}; keys.forEach(k=>{ const L=D.lug[k]; for(const d in L.dias) if(d.slice(0,4)===String(Y) && L.dias[d]>0) ds[d]=1; }); M.dias=Object.keys(ds).length;
+  M.prev=llSerie(D, keys, Y-1); M.prevMP=actual?llSerie(D, keys, Y-1, md):M.prev; M.totPrevMP=llSum(M.prevMP); M.pct=(M.total!=null && M.totPrevMP)?(M.total/M.totPrevMP-1)*100:null;
+  let mx=-1; M.serie.forEach((v,i)=>{ if(v!=null && v>mx){ mx=v; M.mesMax=i; } }); M.mesMaxV=mx>0?mx:null;
+  M.filasMes=keys.map(k=>{ const v=llSerie(D,[k],Y); return { k, lbl:D.lug[k].lbl, vals:v, tot:llSum(v) }; }).filter(f=>f.tot!=null);
+  M.anios=llAnios(D, keys).map(y=>{ const v=llSerie(D, keys, y); return { y, vals:v, tot:llSum(v), actual:y===yH }; }).filter(a=>a.tot!=null);
+  const comp=M.anios.filter(a=>!a.actual); M.promAnt=LL_MESES.map((_,m)=>{ const v=comp.map(a=>a.vals[m]).filter(x=>x!=null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; }); M.promAntTot=llSum(M.promAnt); M.nAnt=comp.length;
+  M.promLug=keys.map(k=>{ const ys=llAnios(D,[k]).map(y=>llSerie(D,[k],y)).filter(v=>llSum(v)!=null); const vals=LL_MESES.map((_,m)=>{ const v=ys.map(s=>s[m]).filter(x=>x!=null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; });
+    const y0=D.lug[k].ini.slice(0,4), y1=D.lug[k].fin.slice(0,4); return { k, lbl:D.lug[k].lbl, vals, anio:llSum(vals), n:ys.length, rango:y0===y1?y0:y0+'–'+y1 }; }).filter(f=>f.anio!=null);
+  M.promMM=LL_MESES.map((_,m)=>{ const v=M.anios.map(a=>a.vals[m]).filter(x=>x!=null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; }); M.promMMTot=llSum(M.promMM);
+  M.pctMes=M.promMM.map(v=>v!=null && M.promMMTot?v/M.promMMTot*100:null); M.nAnios=M.anios.length;
+  M.comp=D.orden.map(k=>{ const v=llSerie(D,[k],Y); return { k, lbl:D.lug[k].lbl, vals:v, tot:llSum(v), c:D.color[k] }; }).filter(f=>f.tot!=null);
+  return M; }
+/* ---------- gráficos SVG ---------- */
+function llTk(max){ if(!(max>0)) return [0,1]; const raw=max/5; const p=Math.pow(10,Math.floor(Math.log10(raw))); const st=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw)||10*p; const out=[]; for(let v=0; v<=max+st*0.001; v+=st) out.push(v); if(out[out.length-1]<max) out.push(out[out.length-1]+st); return out; }
+function llCol(T,i){ return i==null||i<0?T.ink3:(i<8?T.pal[i]:T.ink3); }
+function llSvgBarras(o){ const T=o.T, W=o.W, H=o.H||230, L=36, R=6, top=18, B=24; const cats=o.cats, S=o.series; const vals=[]; S.forEach(s=>s.vals.forEach(v=>{ if(v!=null) vals.push(v); }));
+  const tk=llTk(Math.max(1,...vals)); const ymax=tk[tk.length-1]; const pw=W-L-R, ph=H-top-B; const y=v=>top+ph-(v/ymax)*ph; const gw=pw/cats.length; const gap=2; const bw=Math.max(3,Math.min(26,(gw*0.78-gap*(S.length-1))/S.length));
+  let h='<svg class="ll-svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">';
+  tk.forEach(v=>{ h+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'" stroke="'+T.line+'" stroke-width="1"/><text x="'+(L-5)+'" y="'+(y(v)+3.5).toFixed(1)+'" font-size="10" text-anchor="end" fill="'+T.ink3+'">'+fmtN(v,Math.abs(v-Math.round(v))<0.01?0:(o.dec||0))+(o.suf||'')+'</text>'; });
+  cats.forEach((c,i)=>{ const gx=L+gw*i+(gw-(bw*S.length+gap*(S.length-1)))/2; S.forEach((s,j)=>{ const v=s.vals[i]; if(v==null) return; const x=gx+j*(bw+gap); const yy=y(v); const hh=Math.max(0,top+ph-yy); const r=Math.min(4,bw/2,hh);
+      h+='<path d="M'+x.toFixed(1)+','+(top+ph)+' V'+(yy+r).toFixed(1)+' Q'+x.toFixed(1)+','+yy.toFixed(1)+' '+(x+r).toFixed(1)+','+yy.toFixed(1)+' H'+(x+bw-r).toFixed(1)+' Q'+(x+bw).toFixed(1)+','+yy.toFixed(1)+' '+(x+bw).toFixed(1)+','+(yy+r).toFixed(1)+' V'+(top+ph)+' Z" fill="'+s.color+'" data-tip="'+llEsc(s.name+' · '+(o.catsLargo||cats)[i]+': '+fmtN(v,o.dec||0)+(o.suf||' mm'))+'"/>';
+      if(o.labels!==false && (j===0 ? bw>=6 : bw>=13)) h+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(yy-4).toFixed(1)+'" font-size="'+(bw<10?8:9)+'" text-anchor="middle" fill="'+(j===0?T.ink:T.ink3)+'" font-weight="'+(j===0?600:400)+'">'+fmtN(v,o.dec||0)+(o.sufL||'')+'</text>'; });
+    h+='<text x="'+(L+gw*i+gw/2).toFixed(1)+'" y="'+(H-8)+'" font-size="10" text-anchor="middle" fill="'+T.ink3+'">'+llEsc(c)+'</text>'; });
+  return h+'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(top+ph)+'" y2="'+(top+ph)+'" stroke="'+T.ink3+'" stroke-width="1"/></svg>'; }
+/* líneas suaves sin pasarse (curva monótona); un tramo se corta donde no hay dato */
+function llCurva(P){ if(P.length<2) return P.length?'M'+P[0][0]+','+P[0][1]:''; const n=P.length, dx=[], m=[], t=[]; for(let i=0;i<n-1;i++){ dx[i]=P[i+1][0]-P[i][0]; m[i]=(P[i+1][1]-P[i][1])/dx[i]; }
+  t[0]=m[0]; t[n-1]=m[n-2]; for(let i=1;i<n-1;i++) t[i]=(m[i-1]*m[i]<=0)?0:3*(dx[i-1]+dx[i])/((2*dx[i]+dx[i-1])/m[i-1]+(dx[i]+2*dx[i-1])/m[i]);
+  let d='M'+P[0][0].toFixed(1)+','+P[0][1].toFixed(1); for(let i=0;i<n-1;i++){ const h=dx[i]/3; d+=' C'+(P[i][0]+h).toFixed(1)+','+(P[i][1]+t[i]*h).toFixed(1)+' '+(P[i+1][0]-h).toFixed(1)+','+(P[i+1][1]-t[i+1]*h).toFixed(1)+' '+P[i+1][0].toFixed(1)+','+P[i+1][1].toFixed(1); } return d; }
+function llSvgLineas(o){ const T=o.T, W=o.W, H=o.H||240, L=38, R=10, top=12, B=22; const cats=o.cats, S=o.series.filter(s=>!s.off); const vals=[]; S.forEach(s=>s.vals.forEach(v=>{ if(v!=null) vals.push(v); }));
+  const tk=llTk(Math.max(1,...vals)); const ymax=tk[tk.length-1]; const pw=W-L-R, ph=H-top-B; const x=i=>L+(cats.length>1?pw*i/(cats.length-1):pw/2); const y=v=>top+ph-(v/ymax)*ph;
+  let h='<svg class="ll-svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">';
+  tk.forEach(v=>{ h+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'" stroke="'+T.line+'" stroke-width="1"/><text x="'+(L-5)+'" y="'+(y(v)+3.5).toFixed(1)+'" font-size="10" text-anchor="end" fill="'+T.ink3+'">'+fmtN(v)+'</text>'; });
+  cats.forEach((c,i)=>{ h+='<text x="'+x(i).toFixed(1)+'" y="'+(H-6)+'" font-size="10" text-anchor="middle" fill="'+T.ink3+'">'+llEsc(c)+'</text>'; });
+  S.slice().sort((a,b)=>(a.w||2)-(b.w||2)).forEach(s=>{ let seg=[]; const segs=[]; s.vals.forEach((v,i)=>{ if(v==null){ if(seg.length) segs.push(seg); seg=[]; } else seg.push([x(i),y(v)]); }); if(seg.length) segs.push(seg);
+    segs.forEach(P=>{ h+='<path d="'+llCurva(P)+'" fill="none" stroke="'+s.color+'" stroke-width="'+(s.w||2)+'" stroke-linecap="round" stroke-linejoin="round"'+(s.dash?' stroke-dasharray="5 4"':'')+'/>'; });
+    s.vals.forEach((v,i)=>{ if(v==null) return; const r=s.w>2?4.5:3.2; h+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="'+r+'" fill="'+s.color+'" stroke="'+T.surf+'" stroke-width="1.5"/><circle cx="'+x(i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="11" fill="transparent" data-tip="'+llEsc(s.name+' · '+(o.catsLargo||cats)[i]+': '+fmtN(v)+' mm')+'"/>'; }); });
+  return h+'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(top+ph)+'" y2="'+(top+ph)+'" stroke="'+T.ink3+'" stroke-width="1"/></svg>'; }
+function llSvgHBar(o){ const T=o.T, W=o.W, it=o.items; const rh=26, top=6, B=20; const lw=Math.min(130, Math.max(70, ...it.map(i=>i.lbl.length*6.2))); const tw=Math.max(56, ...it.map(i=>String(i.txt).length*5.6+8)); const H=top+rh*it.length+B; const pw=W-lw-tw-8;
+  const tk=llTk(Math.max(1,...it.map(i=>i.val||0))); const xm=tk[tk.length-1]; const x=v=>lw+8+(v/xm)*pw;
+  let h='<svg class="ll-svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">';
+  tk.forEach(v=>{ h+='<line x1="'+x(v).toFixed(1)+'" x2="'+x(v).toFixed(1)+'" y1="'+top+'" y2="'+(H-B)+'" stroke="'+T.line+'" stroke-width="1"/><text x="'+x(v).toFixed(1)+'" y="'+(H-6)+'" font-size="9.5" text-anchor="middle" fill="'+T.ink3+'">'+fmtN(v)+'</text>'; });
+  it.forEach((i,n)=>{ const yy=top+n*rh+4, bh=rh-8; const xe=x(i.val||0); const r=Math.min(4,bh/2,Math.max(0,xe-lw-8));
+    h+='<text x="'+(lw)+'" y="'+(yy+bh/2+3.5)+'" font-size="10.5" text-anchor="end" fill="'+T.ink2+'">'+llEsc(i.lbl)+'</text>';
+    h+='<path d="M'+(lw+8)+','+yy+' H'+(xe-r).toFixed(1)+' Q'+xe.toFixed(1)+','+yy+' '+xe.toFixed(1)+','+(yy+r)+' V'+(yy+bh-r)+' Q'+xe.toFixed(1)+','+(yy+bh)+' '+(xe-r).toFixed(1)+','+(yy+bh)+' H'+(lw+8)+' Z" fill="'+(i.color||T.pal[0])+'" data-tip="'+llEsc(i.lbl+': '+fmtN(i.val,1)+' mm')+'"/>';
+    h+='<text x="'+(xe+5).toFixed(1)+'" y="'+(yy+bh/2+3.5)+'" font-size="10" font-weight="600" fill="'+T.ink+'">'+llEsc(i.txt)+'</text>'; });
+  return h+'</svg>'; }
+function llLeyenda(items, toggle){ return '<div class="ll-leg">'+items.map(i=>toggle?'<button type="button" data-ll-oculta="'+llEsc(i.k)+'" class="'+(i.off?'off':'')+'"><i style="background:'+i.color+'"></i>'+llEsc(i.name)+'</button>':'<span style="display:flex;align-items:center;gap:5px"><i style="background:'+i.color+'"></i>'+llEsc(i.name)+'</span>').join('')+'</div>'; }
+/* ---------- pantalla 🌧️ Lluvias ---------- */
+function llTabla(cab, filas, opt){ opt=opt||{}; return '<div class="ll-tw"><table class="ll-t">'+(opt.pre||'')+'<tr>'+cab.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+filas.map(f=>'<tr class="'+(f.cls||'')+'">'+f.c.map((v,i)=>'<td class="'+(i===f.c.length-1&&opt.totUlt?'tot':'')+'">'+(i===0?'<b>'+llEsc(v)+'</b>':v)+'</td>').join('')+'</tr>').join('')+'</table></div>'; }
+function llCardH(t, body, nota){ return '<div class="card ll-card">'+(t?'<h4>'+t+'</h4>':'')+body+(nota?'<div class="nota">'+nota+'</div>':'')+'</div>'; }
+function llHtmlGraf(D, M, T, W){ const Y=M.Y, nom=llEsc(M.nombre); const pc=T.pal[0]; let h='';
+  const pct=M.pct==null?'':(M.pct>=0?'▲ ':'▼ ')+fmtN(Math.abs(M.pct))+'%';
+  h+='<div class="ll-kpis"><div class="ll-kpi"><div class="l"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+pc+'"></i> Total '+Y+(M.actual?' (hasta hoy)':'')+'</div><div class="v">'+(M.total==null?'—':fmtN(M.total)+' mm')+'</div><div class="s">'+M.dias+' días de lluvia</div></div>'
+    +'<div class="ll-kpi"><div class="l"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+T.prev+'"></i> '+(Y-1)+(M.actual?' mismo período':'')+'</div><div class="v">'+(M.totPrevMP==null?'—':fmtN(M.totPrevMP)+' mm')+'</div><div class="s">'+(pct||'sin datos para comparar')+'</div></div>'
+    +'<div class="ll-kpi"><div class="l">Mes más lluvioso</div><div class="v">'+(M.mesMax==null||M.mesMaxV==null?'—':LL_MESES[M.mesMax])+'</div><div class="s">'+(M.mesMaxV==null?'':fmtN(M.mesMaxV)+' mm')+'</div></div></div>';
+  if(M.total==null && !M.anios.length) return h+llCardH('', '<div class="hint">No hay lecturas de lluvia para '+nom+'.</div>');
+  /* tabla mensual del año */
+  const filas=M.filasMes.map(f=>({ c:[f.lbl].concat(f.vals.map(v=>llN(v,0))).concat(['<b>'+llN(f.tot,0)+'</b>']) }));
+  if(M.filasMes.length) filas.push({ cls:'prom', c:['PROMEDIO'].concat(M.serie.map(v=>llN(v,0))).concat([llN(M.total,0)]) });
+  h+=llCardH('Registro de lluvias · '+nom+' · '+Y, llTabla(['Pluviómetro'].concat(LL_M3).concat(['Total']), filas), M.filasMes.length>1?'PROMEDIO: el promedio de los pluviómetros que estaban funcionando ese mes.':'');
+  /* barras año vs anterior */
+  h+=llCardH('mm por mes · '+nom+' · '+Y+' vs '+(Y-1), llSvgBarras({ T, W, cats:LL_M3, catsLargo:LL_MESES, series:[{name:String(Y), vals:M.serie, color:pc},{name:String(Y-1), vals:M.prev, color:T.prev}] })+llLeyenda([{name:String(Y),color:pc},{name:String(Y-1),color:T.prev}]));
+  /* una línea por año */
+  const otrosY=M.anios.filter(a=>a.y!==Y).sort((a,b)=>b.y-a.y); const colY=a=>a.y===Y?pc:llCol(T, 1+Math.min(6, otrosY.indexOf(a)));
+  const acum=v=>{ let s=0; return v.map(x=>{ if(x==null) return null; s+=x; return s; }); };
+  const SL=M.anios.map(a=>({ name:String(a.y)+(a.actual?' (hasta '+LL_M3[Number(M.hoy.slice(5,7))-1]+')':''), vals:llModo==='acum'?acum(a.vals):a.vals, color:colY(a), w:a.y===Y?3.2:2 }));
+  const tb=M.anios.map(a=>({ c:[String(a.y)+(a.actual?'*':'')].concat(a.vals.map(v=>llN(v,0))).concat(['<b>'+llN(a.tot,0)+'</b>']) }));
+  if(M.nAnt) tb.push({ cls:'prom', c:['Promedio'+(M.nAnt>1?' ('+M.nAnt+' años)':'')].concat(M.promAnt.map(v=>llN(v))).concat([llN(M.promAntTot,0)]) });
+  h+=llCardH('Comportamiento de cada año · '+nom, '<div class="seg" id="ll-modo" style="margin-bottom:6px"><button type="button" data-ll-modo="mm" class="'+(llModo==='mm'?'on':'')+'">mm por mes</button><button type="button" data-ll-modo="acum" class="'+(llModo==='acum'?'on':'')+'">Acumulado del año</button></div>'
+    +llSvgLineas({ T, W, cats:LL_M3, catsLargo:LL_MESES, series:SL, H:250 })+llLeyenda(SL.map(s=>({name:s.name,color:s.color})))+llTabla(['Año'].concat(LL_M3).concat(['Total']), tb),
+    'Una línea por año (el año elegido arriba va más grueso). * Año en curso: llega hasta hoy. «Promedio»: los años completos.');
+  /* promedio de todos los años, por pluviómetro */
+  if(M.promLug.length){ const it=M.promLug.slice().sort((a,b)=>b.anio-a.anio).map(f=>({ lbl:f.lbl, val:f.anio, txt:llN(f.anio)+' mm (÷'+f.n+')', color:llCol(T, D.color[f.k]) }));
+    h+=llCardH('Promedio de mm por año · '+nom, llSvgHBar({ T, W, items:it })+llTabla(['Pluviómetro'].concat(LL_M3).concat(['Promedio año','Años']), M.promLug.map(f=>({ c:[f.lbl].concat(f.vals.map(v=>llN(v))).concat(['<b>'+llN(f.anio)+'</b>', f.n+' ('+f.rango+')']) }))),
+      'Para cada pluviómetro se suman los mm de cada mes en todos los años que tiene lecturas y se divide por esa cantidad de años. «Promedio año» es la suma de los 12 promedios. El año en curso entra hasta hoy.'); }
+  /* % de lluvia por mes */
+  if(M.promMMTot){ const tp=M.anios.map(a=>({ c:[String(a.y)+(a.actual?'*':'')].concat(a.vals.map(v=>v==null||!a.tot?'':fmtN(v/a.tot*100,1)+'%')).concat(['100%']) }));
+    tp.push({ cls:'prom', c:['Promedio mm (÷'+M.nAnios+')'].concat(M.promMM.map(v=>llN(v))).concat([llN(M.promMMTot)]) }); tp.push({ cls:'prom', c:['% del año'].concat(M.pctMes.map(v=>v==null?'':fmtN(v,1)+'%')).concat(['100%']) });
+    h+=llCardH('Porcentaje de lluvia por mes · '+nom+' · promedio de '+M.nAnios+' año'+(M.nAnios>1?'s':''), llSvgBarras({ T, W, cats:LL_M3, catsLargo:LL_MESES, series:[{name:'% del año', vals:M.pctMes, color:pc}], dec:1, suf:'%', sufL:'%' })+llTabla(['Año'].concat(LL_M3).concat(['Total']), tp),
+      'Cada mes se suma en los '+M.nAnios+' años y se divide por '+M.nAnios+' (promedio mm). El % es ese promedio del mes ÷ el total del año promedio ('+fmtN(M.promMMTot,1)+' mm). Las filas de cada año muestran qué % del total de ese año llovió en cada mes.'); }
+  /* comparación de pluviómetros en el año */
+  if(M.comp.length>1){ const SC=M.comp.map(f=>({ k:f.k, name:f.lbl, vals:f.vals, color:llCol(T,f.c), off:!!llOcultos[f.k], dash:f.c>=8 }));
+    h+=llCardH('Comparación de pluviómetros · mm por mes · '+Y, llSvgLineas({ T, W, cats:LL_M3, catsLargo:LL_MESES, series:SC, H:250 })+llLeyenda(SC.map(s=>({k:s.k,name:s.name,color:s.color,off:s.off})), true), 'Una línea por pluviómetro con los mm de cada mes del año elegido. Toque un nombre para ocultarlo o mostrarlo.');
+    const it=M.comp.slice().sort((a,b)=>b.tot-a.tot).map(f=>({ lbl:f.lbl, val:f.tot, txt:fmtN(f.tot)+' mm', color:T.pal[0] }));
+    h+=llCardH('Total '+Y+' por pluviómetro', llSvgHBar({ T, W, items:it }));
+    const cab=['Mes'].concat(M.comp.map(f=>llEsc(f.lbl))); const fm=LL_M3.map((m,i)=>({ c:[m].concat(M.comp.map(f=>llN(f.vals[i],0))) })); fm.push({ cls:'prom', c:['Total'].concat(M.comp.map(f=>llN(f.tot,0))) });
+    h+=llCardH('', llTabla(cab, fm), 'Tabla: milímetros acumulados por mes y pluviómetro en el año elegido.'); }
+  return h; }
+function llWidth(){ const c=$('ll-g-cont'); const w=(c&&c.clientWidth)||Math.min(window.innerWidth,720); return Math.max(280, Math.round(w-26)); }
+function llPintarGraf(){ if(!LLD) return; const D=LLD; const selA=$('ll-g-anio'), selL=$('ll-g-lugar'); const Y=Number(selA.value)||Number(llHoy().slice(0,4)); const M=llModelo(D, selL.value||'*', Y);
+  $('ll-g-cont').innerHTML=llHtmlGraf(D, M, llTema(false), llWidth()); }
+function llPintarHist(){ if(!LLD) return; const D=LLD; const d1=$('ll-h-desde').value||'0000', d2=$('ll-h-hasta').value||'9999'; const sel=$('ll-h-lugar').value||'*'; const ks=llKeys(D, sel); const set={}; ks.forEach(k=>{ set[k]=1; });
+  const F=D.filas.filter(f=>set[f.k] && f.f>=d1 && f.f<=d2); const tot={}; F.forEach(f=>{ tot[f.k]=(tot[f.k]||0)+f.mm; });
+  $('ll-h-res').innerHTML=F.length?'<b>'+F.length+'</b> lectura'+(F.length>1?'s':'')+' · '+Object.keys(tot).sort((a,b)=>D.lug[a].lbl.localeCompare(D.lug[b].lbl)).map(k=>llEsc(D.lug[k].lbl)+': <b>'+fmtN(tot[k],tot[k]%1?1:0)+' mm</b>').join(' · '):'';
+  $('ll-h-lista').innerHTML=F.length?F.slice(0,400).map(f=>{ const L=D.lug[f.k]; const ext=(f.lec!=null && Math.abs(f.lec-f.mm)>0.05)?' · marcó '+llF(f.lec)+' mm (descontó la lectura anterior sin vaciar)':'';
+    return '<div class="ll-item"><div class="t"><b>'+llEsc(L.lbl)+'</b><small>'+fmtDate(f.f)+(f.ev?' · '+llEsc(f.ev):'')+(f.org==='planilla' && f.ev!=='planilla'?' · app anterior':'')+ext+'</small>'+(f.obs?'<small>📝 '+llEsc(f.obs)+'</small>':'')
+      +(D.puede_borrar?'<button type="button" class="del" data-ll-borrar="'+llEsc(f.id)+'">Borrar</button>':'')+'</div><div class="mm">'+llF(f.mm)+' <span>mm</span></div></div>'; }).join('')+(F.length>400?'<div class="hint">Se muestran las 400 más recientes; el Excel trae todas.</div>':''):'<div class="empty" style="display:block">No hay lecturas en ese período.</div>';
+  return F; }
+function llLlenarSelects(){ const D=LLD; const hoy=llHoy(); const yH=Number(hoy.slice(0,4)); const a=$('ll-g-anio'), l=$('ll-g-lugar'), hl=$('ll-h-lugar'); const va=a.value, vl=l.value, vh=hl.value;
+  a.innerHTML=llAnios(D, D.orden).slice().reverse().map(y=>'<option>'+y+'</option>').join(''); a.value=va||String(yH); if(!a.value) a.value=String(yH);
+  const ops=llOpciones(D, true); l.innerHTML=ops; hl.innerHTML=(Object.keys(D.ests).length>1?'':'')+ops.replace('Todas las estancias (promedio)','Todas'); 
+  const def=(()=>{ const est=(typeof estanciaValue==='function' && estanciaValue()) || (usrEstancias()[0]||''); if(D.ests[est]) return D.ests[est].length>1?'E:'+est:'P:'+D.ests[est][0]; return l.options.length?l.options[0].value:'*'; })();
+  l.value=vl||def; if(!l.value) l.value=def; hl.value=vh||(Object.keys(D.ests).length>1?'*':def); if(!hl.value) hl.value=hl.options.length?hl.options[0].value:'*';
+  if(!$('ll-h-desde').value){ $('ll-h-desde').value=hoy.slice(0,8)+'01'; $('ll-h-hasta').value=hoy; } }
+function llMsg(t, cls){ const m=$('ll-msg'); if(!t){ m.className='msg hidden'; return; } m.className='msg'+(cls?' '+cls:''); m.innerHTML=t; }
+async function llAbrir(forzar){ show('scr-lluvias'); llMsg('<span class="ia-spin"></span> Cargando las lluvias…'); 
+  try{ await llCargar(forzar); llMsg(LLD._cache && !navigator.onLine?'Sin señal: se muestran las lluvias guardadas en este celular ('+fmtDate(String(LLD.ts).slice(0,10))+').':'', 'warn');
+    if(!LLD.orden.length){ llMsg('Todavía no hay lecturas de lluvia. Toque «＋ Registrar lluvia» para cargar la primera.'); $('ll-g-cont').innerHTML=''; $('ll-h-lista').innerHTML=''; return; }
+    llLlenarSelects(); llPintarGraf(); llPintarHist(); }catch(e){ llMsg('No se pudieron traer las lluvias: '+llEsc(e.message||e), 'bad'); } }
+function llTabSet(t){ llTab=t; document.querySelectorAll('#ll-tabs button').forEach(b=>b.classList.toggle('on', b.dataset.llTab===t)); $('ll-pan-hist').classList.toggle('hidden', t!=='hist'); $('ll-pan-graf').classList.toggle('hidden', t!=='graf'); if(t==='graf') llPintarGraf(); }
+/* ---------- exportar ---------- */
+async function llBajar(bytes, nombre, tipo){ const r=await saveFile(new File([bytes], nombre, {type:tipo})); if(r==='saved') toast('Listo: '+nombre); }
+async function llHistXls(){ const F=llPintarHist()||[]; const D=LLD; const filas=[['Fecha','Estancia','Pluviómetro','Lluvia (mm)','Marcó (mm)','¿Se vació?','Cargado por','Observación','Origen']].concat(F.map(f=>[fmtDate(f.f), D.lug[f.k].est, D.lug[f.k].p, f.mm, f.lec==null?'':f.lec, f.vac==='no'?'No':'Sí', f.ev||'', f.obs||'', f.org==='planilla'?'Planilla Registro de Lluvias':'App']));
+  const bytes=window.XlsxLite.escribirXlsx([{ nombre:'Lluvias', filas, anchos:[12,14,20,12,11,10,18,30,26] }]); await llBajar(bytes, 'lluvias_'+$('ll-h-desde').value+'_a_'+$('ll-h-hasta').value+'.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
+async function llHistPdf(){ const F=llPintarHist()||[]; if(!F.length){ toast('No hay lecturas en ese período.'); return; } const D=LLD; const sel=$('ll-h-lugar').value||'*'; const ests=[...new Set(F.map(f=>f.e))];
+  const J={ filas:F.slice().reverse().map(f=>({ estancia:f.e, pluviometro:D.lug[f.k].p, fecha:f.f, hora:'', lectura_mm:f.lec, vaciado:f.vac, base_mm:null, lluvia_mm:f.mm, consistencia:'', evaluador:f.ev })), pluviometros:{} };
+  llKeys(D, sel).forEach(k=>{ const L=D.lug[k]; (J.pluviometros[L.est]||(J.pluviometros[L.est]=[])).push(L.p); });
+  const w={ desde:$('ll-h-desde').value, hasta:$('ll-h-hasta').value, estancia:ests.length>1?LL_TODAS:ests[0], est_pedida:ests.length>1?'*':ests[0] };
+  try{ const bytes=await llPdf(w, J); await llBajar(bytes, 'lluvias_'+slug(w.estancia)+'_'+w.desde+'_a_'+w.hasta+'.pdf', 'application/pdf'); }catch(e){ toast('No se pudo armar el PDF: '+(e.message||e)); } }
+async function llGrafXls(){ const D=LLD; const Y=Number($('ll-g-anio').value); const M=llModelo(D, $('ll-g-lugar').value||'*', Y); const r=v=>v==null?'':Math.round(v*10)/10;
+  const h1=[['Registro de lluvias · '+M.nombre+' · '+Y],[],['Pluviómetro'].concat(LL_MESES).concat(['Total'])].concat(M.filasMes.map(f=>[f.lbl].concat(f.vals.map(r)).concat([r(f.tot)]))).concat([['PROMEDIO'].concat(M.serie.map(r)).concat([r(M.total)])]);
+  const h2=[['Año'].concat(LL_MESES).concat(['Total'])].concat(M.anios.map(a=>[a.y+(a.actual?' (hasta hoy)':'')].concat(a.vals.map(r)).concat([r(a.tot)]))).concat(M.nAnt?[['Promedio años completos'].concat(M.promAnt.map(r)).concat([r(M.promAntTot)])]:[]).concat([[],['% del año (promedio de '+M.nAnios+' años)'].concat(M.pctMes.map(v=>v==null?'':Math.round(v*10)/10)).concat([100])]);
+  const h3=[['Pluviómetro'].concat(LL_MESES).concat(['Promedio año','Años'])].concat(M.promLug.map(f=>[f.lbl].concat(f.vals.map(r)).concat([r(f.anio), f.n+' ('+f.rango+')'])));
+  const h4=[['Mes'].concat(M.comp.map(f=>f.lbl))].concat(LL_MESES.map((m,i)=>[m].concat(M.comp.map(f=>r(f.vals[i]))))).concat([['Total'].concat(M.comp.map(f=>r(f.tot)))]);
+  const bytes=window.XlsxLite.escribirXlsx([{nombre:'Año '+Y, filas:h1, anchos:[22]}, {nombre:'Años', filas:h2, anchos:[24]}, {nombre:'Promedio por pluviómetro', filas:h3, anchos:[22]}, {nombre:'Pluviómetros '+Y, filas:h4, anchos:[10]}]);
+  await llBajar(bytes, 'lluvias_'+slug(M.nombre)+'_'+Y+'.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
+/* PDF con gráficos: las mismas tarjetas de la pantalla; cada gráfico se pasa a imagen (tema claro) y las tablas se escriben */
+async function llSvgPng(svg, W, H){ return await new Promise((ok, no)=>{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=W*2; c.height=H*2; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); c.toBlob(b=>b?b.arrayBuffer().then(ok):no(new Error('imagen')),'image/png'); }catch(e){ no(e); } }; im.onerror=()=>no(new Error('no se pudo dibujar el gráfico')); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); }); }
+async function llGrafPdf(){ const D=LLD; const Y=Number($('ll-g-anio').value); const M=llModelo(D, $('ll-g-lugar').value||'*', Y); const T=llTema(true);
+  const {PDFDocument, StandardFonts, rgb}=window.PDFLib; const pdf=await PDFDocument.create(); const f=await pdf.embedFont(StandardFonts.Helvetica), fb=await pdf.embedFont(StandardFonts.HelveticaBold);
+  const ansi=s=>String(s==null?'':s).replace(/[–—]/g,'-').replace(/[^\x20-\x7E\xA0-\xFF]/g,''); const hex=h=>{ const n=parseInt(String(h).slice(1),16); return rgb(((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255); };
+  const PW=595, PH=842, MX=32; let pg=null, y=0; const nueva=()=>{ pg=pdf.addPage([PW,PH]); y=PH-34; pg.drawRectangle({x:0,y:PH-22,width:PW,height:22,color:hex('#04522B')}); pg.drawText(ansi('Registro de lluvias · '+M.nombre+' · '+Y), {x:MX,y:PH-15,size:9.5,font:fb,color:rgb(1,1,1)}); pg.drawText(ansi('Rural Bioenergía S.A. · generado '+fmtDate(llHoy())), {x:PW-MX-170,y:PH-15,size:8,font:f,color:rgb(1,1,1)}); };
+  const lugar=h=>{ if(!pg || y-h<36) nueva(); };
+  const txt=(t,x,yy,sz,b,c,al)=>{ t=ansi(t); const fo=b?fb:f; let w=fo.widthOfTextAtSize(t,sz); while(al && al.max && w>al.max && t.length>3){ t=t.slice(0,-2); w=fo.widthOfTextAtSize(t+'.',sz); } const xx=al&&al.r?x-w:x; pg.drawText(t,{x:xx,y:yy,size:sz,font:fo,color:c||hex(T.ink)}); };
+  const titulo=t=>{ lugar(40); txt(t,MX,y-12,11,true,hex('#04522B')); y-=20; };
+  const tabla=(cab, filas, w0)=>{ const n=cab.length; const cw=(PW-2*MX-w0)/(n-1); const rh=13; const sz=n>13?6.6:7.5; lugar(rh*2+4);
+    const fila=(c, head, prom)=>{ if(!pg || y-rh<36){ nueva(); if(!head) fila(cab, true); } if(head) pg.drawRectangle({x:MX,y:y-rh+2,width:PW-2*MX,height:rh,color:hex('#033B1F')}); else if(prom) pg.drawRectangle({x:MX,y:y-rh+2,width:PW-2*MX,height:rh,color:hex('#DCEAE0')});
+      c.forEach((v,i)=>{ const s=String(v).replace(/<[^>]+>/g,''); if(i===0) txt(s, MX+3, y-7, sz, head||prom||true, head?rgb(1,1,1):null, {max:w0-6}); else txt(s, MX+w0+cw*i-3, y-7, sz, head||prom, head?rgb(1,1,1):null, {r:true}); });
+      if(!head) pg.drawLine({start:{x:MX,y:y-rh+2},end:{x:PW-MX,y:y-rh+2},thickness:0.4,color:hex(T.line)}); y-=rh; };
+    fila(cab, true); filas.forEach(r=>fila(r.c, false, r.cls==='prom')); y-=8; };
+  const graf=async (svg,W,H)=>{ const png=await llSvgPng(svg,W,H); const im=await pdf.embedPng(png); const w=PW-2*MX, h=w*H/W; lugar(h+6); pg.drawImage(im,{x:MX,y:y-h,width:w,height:h}); y-=h+8; };
+  const W=700; nueva();
+  const kp=[['Total '+Y+(M.actual?' (hasta hoy)':''), M.total==null?'-':fmtN(M.total)+' mm', M.dias+' días de lluvia'], [(Y-1)+(M.actual?' mismo período':''), M.totPrevMP==null?'-':fmtN(M.totPrevMP)+' mm', M.pct==null?'':(M.pct>=0?'+':'-')+fmtN(Math.abs(M.pct))+'% '+Y+' vs '+(Y-1)], ['Mes más lluvioso', M.mesMax==null?'-':LL_MESES[M.mesMax], M.mesMaxV==null?'':fmtN(M.mesMaxV)+' mm']];
+  const kw=(PW-2*MX-16)/3; kp.forEach((k,i)=>{ const x=MX+i*(kw+8); pg.drawRectangle({x,y:y-46,width:kw,height:44,borderColor:hex(T.line),borderWidth:0.8,color:rgb(1,1,1)}); txt(k[0],x+8,y-13,7.5,false,hex(T.ink3)); txt(k[1],x+8,y-29,13,true); txt(k[2],x+8,y-41,7.5,false,hex(T.ink2)); }); y-=58;
+  const S=(v,d)=>llN(v,d);
+  if(M.filasMes.length){ titulo('Registro de lluvias · '+M.nombre+' · '+Y); tabla(['Pluviómetro'].concat(LL_M3).concat(['Total']), M.filasMes.map(f=>({c:[f.lbl].concat(f.vals.map(v=>S(v,0))).concat([S(f.tot,0)])})).concat([{cls:'prom', c:['PROMEDIO'].concat(M.serie.map(v=>S(v,0))).concat([S(M.total,0)])}]), 92); }
+  titulo('mm por mes · '+Y+' vs '+(Y-1)); await graf(llSvgBarras({ T, W, H:230, cats:LL_M3, series:[{name:String(Y),vals:M.serie,color:T.pal[0]},{name:String(Y-1),vals:M.prev,color:T.prev}] })+'', W, 230);
+  const otrosY=M.anios.filter(a=>a.y!==Y).sort((a,b)=>b.y-a.y); const colY=a=>a.y===Y?T.pal[0]:llCol(T,1+Math.min(6,otrosY.indexOf(a)));
+  titulo('Comportamiento de cada año (mm por mes)'); await graf(llSvgLineas({ T, W, H:240, cats:LL_M3, series:M.anios.map(a=>({name:String(a.y), vals:a.vals, color:colY(a), w:a.y===Y?3.2:2})) }), W, 240);
+  y+=4; let lx=MX; M.anios.forEach(a=>{ pg.drawCircle({x:lx+4,y:y-4,size:3.5,color:hex(colY(a))}); txt(String(a.y)+(a.actual?' (hasta hoy)':''), lx+11, y-7, 8); lx+=80; }); y-=16;
+  tabla(['Año'].concat(LL_M3).concat(['Total']), M.anios.map(a=>({c:[a.y+(a.actual?'*':'')].concat(a.vals.map(v=>S(v,0))).concat([S(a.tot,0)])})).concat(M.nAnt?[{cls:'prom', c:['Promedio'].concat(M.promAnt.map(v=>S(v))).concat([S(M.promAntTot,0)])}]:[]), 70);
+  if(M.promLug.length){ titulo('Promedio de mm por año, por pluviómetro'); tabla(['Pluviómetro'].concat(LL_M3).concat(['Prom. año']), M.promLug.map(f=>({c:[f.lbl+' ('+f.n+' a.)'].concat(f.vals.map(v=>S(v))).concat([S(f.anio)])})), 100); }
+  if(M.promMMTot){ titulo('Porcentaje de lluvia por mes · promedio de '+M.nAnios+' años'); await graf(llSvgBarras({ T, W, H:210, cats:LL_M3, series:[{name:'% del año', vals:M.pctMes, color:T.pal[0]}], dec:1, suf:'%', sufL:'%' }), W, 210);
+    tabla(['Año'].concat(LL_M3).concat(['Total']), M.anios.map(a=>({c:[a.y+(a.actual?'*':'')].concat(a.vals.map(v=>v==null||!a.tot?'':fmtN(v/a.tot*100,1)+'%')).concat(['100%'])})).concat([{cls:'prom', c:['Prom. mm'].concat(M.promMM.map(v=>S(v))).concat([S(M.promMMTot)])},{cls:'prom', c:['% del año'].concat(M.pctMes.map(v=>v==null?'':fmtN(v,1)+'%')).concat(['100%'])}]), 70); }
+  if(M.comp.length>1){ titulo('Comparación de pluviómetros · '+Y); await graf(llSvgLineas({ T, W, H:240, cats:LL_M3, series:M.comp.map(c=>({name:c.lbl, vals:c.vals, color:llCol(T,c.c), dash:c.c>=8})) }), W, 240);
+    y+=4; let lx2=MX; M.comp.forEach(c=>{ const tw=f.widthOfTextAtSize(ansi(c.lbl),7.5)+20; if(lx2+tw>PW-MX){ lx2=MX; y-=11; } pg.drawCircle({x:lx2+4,y:y-4,size:3.2,color:hex(llCol(T,c.c))}); txt(c.lbl, lx2+10, y-7, 7.5); lx2+=tw; }); y-=16;
+    const it=M.comp.slice().sort((a,b)=>b.tot-a.tot).map(c=>({ lbl:c.lbl, val:c.tot, txt:fmtN(c.tot)+' mm', color:T.pal[0] })); const hh=6+26*it.length+20; titulo('Total '+Y+' por pluviómetro'); await graf(llSvgHBar({ T, W, items:it }), W, hh);
+    tabla(['Mes'].concat(M.comp.map(c=>c.lbl)), LL_M3.map((m,i)=>({c:[m].concat(M.comp.map(c=>S(c.vals[i],0)))})).concat([{cls:'prom', c:['Total'].concat(M.comp.map(c=>S(c.tot,0)))}]), 40); }
+  pdf.setTitle(ansi('Lluvias - '+M.nombre+' - '+Y)); const bytes=await pdf.save(); await llBajar(bytes, 'lluvias_graficos_'+slug(M.nombre)+'_'+Y+'.pdf', 'application/pdf'); }
+/* ---------- eventos ---------- */
+(function(){ const on=(id,ev,fn)=>{ const el=$(id); if(el) el.addEventListener(ev,fn); };
+  on('btn-lluvias','click',()=>llAbrir(false)); on('ll-recargar','click',()=>llAbrir(true));
+  on('ll-nueva','click',()=>{ resetForm(); show('scr-form'); const t=document.querySelector('.tile[data-tipo=lluvia]'); if(t) t.click(); setTimeout(()=>{ const n=$('ab-next'); if(n) n.click(); },80); });
+  on('ll-tabs','click',ev=>{ const b=ev.target.closest('button[data-ll-tab]'); if(b) llTabSet(b.dataset.llTab); });
+  ['ll-g-anio','ll-g-lugar'].forEach(id=>on(id,'change',()=>{ llOcultos={}; llPintarGraf(); }));
+  ['ll-h-desde','ll-h-hasta','ll-h-lugar'].forEach(id=>on(id,'change',llPintarHist));
+  on('ll-g-cont','click',ev=>{ const m=ev.target.closest('button[data-ll-modo]'); if(m){ llModo=m.dataset.llModo; llPintarGraf(); return; } const o=ev.target.closest('button[data-ll-oculta]'); if(o){ const k=o.dataset.llOculta; llOcultos[k]=!llOcultos[k]; llPintarGraf(); } });
+  const run=fn=>async()=>{ if(!LLD){ toast('Primero se cargan las lluvias.'); return; } try{ await fn(); }catch(e){ toast('No se pudo: '+(e.message||e)); } };
+  on('ll-h-xls','click',run(llHistXls)); on('ll-h-pdf','click',run(llHistPdf)); on('ll-g-xls','click',run(llGrafXls)); on('ll-g-pdf','click',run(async()=>{ toast('Armando el PDF con gráficos…'); await llGrafPdf(); }));
+  on('ll-h-lista','click',async ev=>{ const b=ev.target.closest('button[data-ll-borrar]'); if(!b) return; const f=LLD.filas.find(x=>x.id===b.dataset.llBorrar); if(!f) return;
+    if(!confirm('¿Borrar la lectura de '+LLD.lug[f.k].lbl+' del '+fmtDate(f.f)+' ('+llF(f.mm)+' mm)? Si el pluviómetro no se vació antes, la lectura siguiente se recalcula.')) return;
+    try{ const J=await envPedir({tipo:'lluvia_borrar', registro_id:f.id}, 60000); if(!J.ok) throw new Error(J.error||'error'); toast('Lectura borrada.'); await llAbrir(true); llTabSet('hist'); }catch(e){ toast('No se pudo borrar: '+(e.message||e)); } });
+  /* tooltip de los gráficos */
+  const tip=document.createElement('div'); tip.className='ll-tip'; document.body.appendChild(tip);
+  const ver=ev=>{ const t=ev.target.closest && ev.target.closest('[data-tip]'); if(!t || !$('ll-g-cont').contains(t)){ tip.style.display='none'; return; } tip.textContent=t.getAttribute('data-tip'); tip.style.display='block'; const x=Math.min(window.innerWidth-tip.offsetWidth-8, ev.clientX+12), y=Math.max(8, ev.clientY-tip.offsetHeight-10); tip.style.left=x+'px'; tip.style.top=y+'px'; };
+  on('ll-g-cont','pointermove',ver); on('ll-g-cont','pointerdown',ver); on('ll-g-cont','pointerleave',()=>{ tip.style.display='none'; }); window.addEventListener('scroll',()=>{ tip.style.display='none'; }, {passive:true});
+  let rz=null; window.addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if($('scr-lluvias').classList.contains('active') && llTab==='graf') llPintarGraf(); },250); });
+})();
+})();
+
+/* Aviso de la app oficial (16/12/2026): en Android, fuera del Ypoti Campo, invita a instalar la app de Google Play. */
+(function () {
+  try {
+    if (window.ReactNativeWebView || window.YPOTI_CAMPO) return;
+    if (!/Android/i.test(navigator.userAgent)) return;
+    var k = 'ypoti.app_oficial.oculto';
+    var o = Number(localStorage.getItem(k)) || 0;
+    if (Date.now() - o < 12 * 3600 * 1000) return;
+    var d = document.createElement('div');
+    d.id = 'aviso-app-oficial';
+    d.setAttribute('style', 'position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;background:#0f3d24;color:#fff;border-radius:14px;padding:14px 14px 10px;font:15px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)');
+    d.innerHTML = '<b style="font-size:16px">Ypoti Campo ya está en Google Play</b>' +
+      '<div style="margin:6px 0 10px">Esta app web se reemplaza por la app oficial <b>Ypoti Campo</b>. Instálela y entre con el usuario y la contraseña que le mandamos por WhatsApp; después entra con la huella.</div>' +
+      '<a href="https://play.google.com/store/apps/details?id=com.ypoti.campo" target="_blank" rel="noopener" style="display:block;text-align:center;background:#fff;color:#0f3d24;font-weight:700;border-radius:10px;padding:11px;text-decoration:none">Instalar desde Google Play</a>' +
+      '<button type="button" style="display:block;width:100%;margin-top:6px;background:none;border:0;color:#cfe8d8;font:inherit;padding:6px">Más tarde</button>';
+    d.querySelector('button').onclick = function () { try { localStorage.setItem(k, String(Date.now())); } catch (e) {} d.remove(); };
+    var poner = function () { if (!document.getElementById('aviso-app-oficial')) document.body.appendChild(d); };
+    if (document.body) poner(); else document.addEventListener('DOMContentLoaded', poner);
+  } catch (e) {}
 })();
 </script>
 </body>

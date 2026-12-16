@@ -1,9 +1,17 @@
-# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.21.1
+# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.22.1
 
 App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza, escore de heces y escore de lama.
 
 Abrir en el celular: https://ypoti.com/apps/manejo/ y agregar a la pantalla de inicio (la dirección vieja https://lucasmoller9646.github.io/registro-manejo/ sigue funcionando y avisa de la mudanza).
 La URL del servidor y el correo de trazabilidad ya vienen configurados dentro del app: no hay que configurar nada en cada teléfono.
+
+## Novedades 4.22.1 (solo el app; el servidor sigue en 4.22.0)
+- En celulares Android, fuera del app Ypoti Campo, aparece el aviso «Ypoti Campo ya está en Google Play» con el botón para instalar la app oficial («Más tarde» lo oculta por 12 horas). En iPhone y dentro del Ypoti Campo no aparece.
+
+## Novedades 4.22.0 (app y servidor)
+- 🌧️ Lluvias como el app «Registro de Lluvias»: en el registro, los pluviómetros de la estancia son botones grandes y los mm se cargan con un número grande, − / ＋ y atajos 5 · 10 · 20 · 30 · 50 · 80.
+- Pantalla nueva «🌧️ Lluvias» (inicio): **Gráficos** por año y estancia/pluviómetro (total del año, mismo período del año anterior, mes más lluvioso, tabla mensual, barras contra el año anterior, una línea por año en mm o acumulado, promedio de todos los años, % de lluvia por mes, comparación de pluviómetros, total del año y tabla mes × pluviómetro; Excel y PDF con gráficos) e **Historial** (período, lista de lecturas, Excel, PDF; los administradores pueden borrar una lectura).
+- Servidor: `lluvia_datos` (todas las lecturas que el usuario puede ver), `lluvia_borrar` (administradores) e `importarLluviasHistoricas()` para traer el histórico de la planilla «Registro de Lluvias - Datos» (2023 en adelante; se puede correr de nuevo: solo agrega lo nuevo).
 
 ## Novedades 4.21.1 (solo el app; el servidor sigue en 4.21.0)
 - **Informe de lluvias en una sola página**: resumen arriba; a la izquierda el acumulado por pluviómetro (y la media de la estancia cuando tiene más de uno) con barras del acumulado; a la derecha el gráfico de lluvia por día con la línea del acumulado; abajo la grilla día por día (una fila por pluviómetro, coloreada por los mm; con más de 45 días, por semana).
