@@ -1,9 +1,22 @@
-# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.22.1
+# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.22.2
 
 App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza, escore de heces y escore de lama.
 
 Abrir en el celular: https://ypoti.com/apps/manejo/ y agregar a la pantalla de inicio (la dirección vieja https://lucasmoller9646.github.io/registro-manejo/ sigue funcionando y avisa de la mudanza).
 La URL del servidor y el correo de trazabilidad ya vienen configurados dentro del app: no hay que configurar nada en cada teléfono.
+
+## Novedades 4.23.0 (solo el app; el servidor sigue en 4.22.1)
+
+- **Servidor en Supabase.** El app ya no habla directo con el Apps Script: manda cada pedido a la función `manejo` del Supabase (`https://qrzziubrtdvlblukdtff.supabase.co/functions/v1/manejo`), que hoy lo reenvía al mismo Apps Script y anota cada pedido (tipo, usuario, tiempo, error) para ver fallas en vivo. Los pedidos van pasando a responderse en el Supabase uno a uno, sin publicar otra versión del app.
+- **Respaldo automático.** Si el Supabase no atiende (sin conexión con él o respuesta distinta de 200), el mismo pedido va al Apps Script de antes; como en ese caso el pedido nunca llegó al servidor, no hay registros repetidos.
+- Los enlaces de solicitud (`?sol=…`) siguen funcionando: la función los redirige al Apps Script.
+- Incluye la 4.22.2 (IDE del bastón en otros formatos).
+
+## Novedades 4.22.2 (solo el app; el servidor sigue en 4.22.1)
+
+- Archivo del bastón y de la báscula: además de la IDE de 8 a 20 dígitos, se aceptan IDE con separadores (982.000123456789, 982-000123456789), con prefijo de letras (FDX982…, EID:982…), con decimal sobrante (982000123456789.0) y en notación científica de Excel cuando trae todos los dígitos (9,82000123456789E+14).
+- Si Excel ya cortó los dígitos (9,82E+14) la IDE no se adivina: el aviso explica que hay que cargar el archivo original, sin pasar por Excel.
+- Si no hay ninguna IDE válida, el aviso muestra ejemplos de lo que trae la columna.
 
 ## Novedades 4.22.1 (solo el app; el servidor sigue en 4.22.0)
 - En celulares Android, fuera del app Ypoti Campo, aparece el aviso «Ypoti Campo ya está en Google Play» con el botón para instalar la app oficial («Más tarde» lo oculta por 12 horas). En iPhone y dentro del Ypoti Campo no aparece.
