@@ -1,9 +1,23 @@
-# Registro de manejo · Rural Bioenergía / Ypoti — versión 4.22.2
+# Registro de manejo · Rural Bioenergía / Ypoti — versión 5.0.0
 
 App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza, escore de heces y escore de lama.
 
 Abrir en el celular: https://ypoti.com/apps/manejo/ y agregar a la pantalla de inicio (la dirección vieja https://lucasmoller9646.github.io/registro-manejo/ sigue funcionando y avisa de la mudanza).
 La URL del servidor y el correo de trazabilidad ya vienen configurados dentro del app: no hay que configurar nada en cada teléfono.
+
+## Novedades 5.0.0 (solo el app; el servidor sigue en 4.22.1)
+
+Rediseño del inicio y del aspecto de todo el app, con la identidad de ypoti.com (beige, verde y vino; letra Work Sans), más limpia: un solo color de acción y sin bordes de color por tipo.
+
+- **Inicio en cuatro pestañas** (barra fija abajo): *Inicio*, *Registros*, *Campo* y *Más*. En la computadora se ve todo junto, sin la barra.
+- **Inicio**: saludo, bloque **Para resolver** (cabezas en CURRAL, borradores, registros en cola o sin guardar, lotes sin suplemento; solo aparece si hay algo), botón **Nuevo registro**, **Solicitud de transferencia**, cuatro **atajos** a los tipos que más registra ese teléfono, las **guías** (estancia y confinamiento) y los **últimos registros**.
+- **Registros**: la lista de siempre, con **búsqueda** y filtros (Todos, Borradores, Pendientes, En la base, Informes).
+- **Campo**: guía de la estancia, guía del confinamiento, lluvias y plan de suplementación.
+- **Más**: usuario y Salir, generar informes, IA, envíos por WhatsApp y configuración.
+- **Encabezado fijo** y más bajo; el estado de la señal dice «En línea» o «Sin señal».
+- **Tipos de registro** en lista con iconos de línea (antes, mosaicos con bordes de color).
+- Tratorista: ve **Registro de trato** y **Diesel** como botones principales y los *Lotes activos*.
+- No cambia ningún dato ni el servidor: los botones, formularios, borradores y la sincronización son los mismos.
 
 ## Novedades 4.23.0 (solo el app; el servidor sigue en 4.22.1)
 
