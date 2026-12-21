@@ -937,6 +937,9 @@ html:not(.pc) .tile.selected .ico{background:var(--brand);color:var(--brand-ink)
 .h-filtros button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .h-filtros button b{font-weight:600;margin-left:2px}
 #home-list .h-fuera{display:none !important}
+.campo-falta{border-color:var(--bad) !important;box-shadow:0 0 0 2px var(--bad-soft) !important}
+.bloque.falta{border:1.5px solid var(--bad)}
+.falta-txt{font-size:14px;font-weight:600;color:var(--bad);line-height:1.35}
 #scr-home .sync-bar .btn{width:auto;flex:none;min-height:40px;padding:6px 14px;font-size:14px;border-radius:12px}
 #scr-home #usr-chip{background:var(--surface);border:0;border-radius:14px;padding:14px;gap:12px;justify-content:flex-start;font-size:15px}
 #scr-home #usr-chip .btn{margin-left:auto;min-height:40px;padding:6px 16px;font-size:14px}
@@ -3422,7 +3425,7 @@ async function makeSanitarioPdf(w, S, extra){ extra=extra||{};
 <script>
 (function(){
 'use strict';
-const APP_VERSION = '5.0.0';
+const APP_VERSION = '5.0.1';
 const ESQUEMA = 'manejo-ypoti/3.7';
 const ESTANCIAS = ['Ypoti','Ybypora','Cafetalera','La Esperanza','Santa Clara','Lusipar','Oro Verde','Santa Maria','Cielo Azul','Bella Vista','Cerro Memby'];
 const OTRA = 'Otra…';
@@ -4734,11 +4737,23 @@ function medBrincosValidos(){ return [...new Set(medBrincos.map(medBrincoNorm).f
 function medItemsValidos(){ return medItems.filter(x=>String(x.nombre||'').trim()||String(x.dosis||'').trim()||x.unidad); }
 function medItemsDe(apl){ const vis=new Set(), out=[]; (apl||[]).forEach(p=>{ const k=p.medicamento+'|'+p.dosis+'|'+p.unidad; if(vis.has(k)) return; vis.add(k); out.push({medicamento:p.medicamento, codigo_articulo:p.codigo_articulo, en_lista:p.en_lista, dosis:p.dosis, unidad:p.unidad}); }); return out; }
 function medDetCorto(apl){ const br=[...new Set(apl.map(p=>p.brinco))], ms=[...new Set(apl.map(p=>p.medicamento))]; return (br.length===1?'brinco '+br[0]:br.length+' animales ('+br.slice(0,3).join(', ')+(br.length>3?'…':'')+')')+' · '+ms.join(' + '); }
+/* v5.0.1: qué le falta a cada medicamento, marcado en rojo en el propio campo (y la pantalla va hasta él) */
+function medFaltas(x){ const f=[]; if(!String(x.nombre||'').trim()) f.push('nombre'); const ds=Number(String(x.dosis||'').replace(',','.')); if(String(x.dosis||'')==='' || isNaN(ds) || ds<=0) f.push('dosis'); if(!x.unidad) f.push('unidad'); return f; }
+function medFaltasTxt(f){ const n={nombre:'el nombre', dosis:'la dosis', unidad:'la unidad'}; const t=f.map(k=>n[k]); return t.length>1 ? t.slice(0,-1).join(', ')+' y '+t[t.length-1] : t[0]; }
+function medMarcarFaltas(){ if(tipo!=='medicamento' || segVal('seg-medic-modo')!=='simple') return null; let primero=null; const li=$('med-items-list'), validos=medItemsValidos(), varios=medItems.length>1;
+  if(li) [...li.children].forEach((b,i)=>{ const x=medItems[i]; b.classList.remove('falta'); b.querySelectorAll('.campo-falta').forEach(el=>el.classList.remove('campo-falta')); const nt=b.querySelector('[data-falta]'); if(nt) nt.remove();
+    if(!x || !(validos.indexOf(x)>=0 || (!validos.length && i===0))) return; const f=medFaltas(x); if(!f.length) return; b.classList.add('falta');
+    f.forEach(k=>{ const el=b.querySelector(k==='nombre'?'[data-nombre]':k==='dosis'?'[data-dosis]':'[data-unidad]'); if(el){ el.classList.add('campo-falta'); if(!primero) primero=el; } });
+    const d=document.createElement('div'); d.dataset.falta='1'; d.className='falta-txt'; d.textContent='Falta '+medFaltasTxt(f)+(varios?'. Si este medicamento no se aplicó, toque «✕ Quitar».':'.'); b.appendChild(d); });
+  const lb=$('med-brincos-list'); if(lb && !medBrincosValidos().length){ const inp=lb.querySelector('[data-brinco]'); if(inp){ inp.classList.add('campo-falta'); if(!primero) primero=inp; } }
+  if(primero) primero.scrollIntoView({block:'center'}); return primero; }
 function medValidarSimple(){ const e=[]; const brs=medBrincos.map(medBrincoNorm).filter(Boolean);
   if(!brs.length) e.push(medBrincos.length>1?'Escriba al menos un brinco.':'Escriba el brinco del animal.');
   const rep=[...new Set(brs.filter((b,i)=>brs.indexOf(b)!==i))]; rep.forEach(b=>e.push('El brinco '+b+' está repetido: cada animal va una sola vez.'));
   let its=medItemsValidos(); const varios=medItems.length>1; if(!its.length) its=[medItems[0]||{nombre:'',dosis:'',unidad:''}];
-  its.forEach(x=>{ const k=medItems.indexOf(x), pre=varios&&k>=0?'Medicamento '+(k+1)+': ':''; if(!String(x.nombre||'').trim()) e.push(pre+(pre?'indique el nombre.':'Indique el medicamento utilizado.')); const ds=Number(String(x.dosis||'').replace(',','.')); if(String(x.dosis||'')==='' || isNaN(ds) || ds<=0) e.push(pre+(pre?'indique la dosis (número mayor que cero).':'Indique la dosis aplicada (número mayor que cero).')); if(!x.unidad) e.push(pre+(pre?'elija la unidad.':'Elija la unidad de la dosis (un., L, ml, g, mg, µg).')); });
+  its.forEach(x=>{ const k=medItems.indexOf(x), f=medFaltas(x);
+    if(varios&&k>=0){ if(f.length) e.push('Medicamento '+(k+1)+': falta '+medFaltasTxt(f)+'. Complételo o, si no se aplicó, toque «✕ Quitar» en ese medicamento.'); return; }
+    if(f.includes('nombre')) e.push('Indique el medicamento utilizado.'); if(f.includes('dosis')) e.push('Indique la dosis aplicada (número mayor que cero).'); if(f.includes('unidad')) e.push('Elija la unidad de la dosis (un., L, ml, g, mg, µg).'); });
   const noms=its.map(x=>{ const it=medEnLista(x.nombre); return medNorm(it?it.n:x.nombre); }).filter(Boolean); [...new Set(noms.filter((n,i)=>noms.indexOf(n)!==i))].forEach(n=>{ const x=its.find(y=>{ const it=medEnLista(y.nombre); return medNorm(it?it.n:y.nombre)===n; }); e.push('El medicamento '+x.nombre.trim()+' está repetido: anótelo una sola vez con la dosis total.'); });
   return e; }
 /* v4.14.0: stock de la farmacia de la estancia (app del capataz, vía el servidor) al elegir el medicamento: cuánto hay,
@@ -4793,7 +4808,7 @@ function renderMedSimple(){
     lb.appendChild(f); });
   const li=$('med-items-list'); li.innerHTML='';
   medItems.forEach((x,i)=>{ const b=document.createElement('div'); b.className='bloque';
-    b.innerHTML='<div class="head"><span></span>'+(medItems.length>1?'<button class="btn small danger" type="button" data-del>✕ Quitar</button>':'')+'</div>'
+    b.innerHTML='<div class="head"><span></span>'+(medItems.length>1?'<button class="btn small danger" type="button" data-del aria-label="Quitar este medicamento">✕ Quitar</button>':'')+'</div>'
       +'<label class="f" style="position:relative"><span class="req">Medicamento</span><input type="text" data-nombre placeholder="Escriba para buscar en la lista…" autocomplete="off"><div class="sugs hidden" data-sugs></div><span class="hint" data-estado></span></label>'
       +'<div class="row"><label class="f" style="flex:2 1 160px"><span class="req">Dosis aplicada</span><input type="number" data-dosis inputmode="decimal" step="any" min="0" placeholder="Ej.: 5"></label><label class="f" style="flex:1 1 110px"><span class="req">Unidad</span><select data-unidad><option value="">—</option>'+UNIDADES_MED.map(u=>'<option value="'+u+'">'+u+'</option>').join('')+'</select></label></div>';
     b.querySelector('.head span').textContent = medItems.length>1 ? 'Medicamento '+(i+1) : 'Medicamento';
@@ -4804,6 +4819,8 @@ function renderMedSimple(){
     dos.addEventListener('input',()=>{ medItems[i].dosis=dos.value; medItems[i].auto=false; dirty=true; farmaciaPintar(b,i); });
     uni.addEventListener('change',()=>{ medItems[i].unidad=uni.value; dirty=true; renderMedResumen(); });
     const del=b.querySelector('[data-del]'); if(del) del.addEventListener('click',()=>{ medItems.splice(i,1); dirty=true; renderMedSimple(); });
+    const limpiar=ev=>{ ev.target.classList.remove('campo-falta'); if(!b.querySelector('.campo-falta')){ b.classList.remove('falta'); const nt=b.querySelector('[data-falta]'); if(nt) nt.remove(); } };
+    b.addEventListener('input',limpiar); b.addEventListener('change',limpiar);
     li.appendChild(b); });
   renderMedResumen();
 }
@@ -6458,8 +6475,8 @@ $('ab-back').addEventListener('click',async()=>{ if(step===1){ if(dirty){ const 
 $('ab-next').addEventListener('click',async()=>{
   if(step===1){ const e=validate1(); showErr('err1',e); if(e.length) return; step=2; renderStep(); enCola(()=>saveDraft(true)); return; }
   if(step===2){ const e=validate2(); const sp=separarErrores(e);
-    if(sp.bloq.length){ showErr('err2',e); return; }
-    if(sp.falt.length){ const firma=sp.falt.join('|'); if(avisoFaltas!==firma){ avisoFaltas=firma; showErr('err2', sp.falt.concat(['<b>Si no puede completarlos ahora, toque “Continuar” otra vez y explique cada uno en la página siguiente (inconformidades).</b>'])); return; } }
+    if(sp.bloq.length){ showErr('err2',e); medMarcarFaltas(); return; }
+    if(sp.falt.length){ const firma=sp.falt.join('|'); if(avisoFaltas!==firma){ avisoFaltas=firma; showErr('err2', sp.falt.concat(['<b>Si no puede completarlos ahora, toque “Continuar” otra vez y explique cada uno en la página siguiente (inconformidades).</b>'])); medMarcarFaltas(); return; } }
     $('err2').classList.add('hidden'); await senEsperar(12000); step = calcInconformidades().length ? 3 : 4; renderStep(); enCola(()=>saveDraft(true)); return; }
   if(step===3){ const e=validate3(); showErr('err3',e); if(e.length) return; step=4; renderStep(); enCola(()=>saveDraft(true)); return; }
   autoOff=true; await colaGuardado; // ningún autoguardado puede pisar el registro final
