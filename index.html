@@ -955,11 +955,17 @@ html.rol-tratorista #h-atajos-sec, html.rol-tratorista .hp[data-hp="campo"] .h-c
 /* computadora: todo a la vista, sin la barra de abajo */
 html.pc .hnav{display:none}
 html.pc .hp{display:flex !important}
-html.pc #scr-home > .stack{grid-auto-flow:row dense;gap:22px 28px}
-html.pc .hp[data-hp="inicio"],html.pc .hp[data-hp="campo"],html.pc .hp[data-hp="mas"]{grid-column:1}
-html.pc .hp[data-hp="registros"]{grid-column:2;grid-row:span 3}
+/* v5.0.2: la lista larga de la derecha estiraba las filas de la izquierda (guías e informes quedaban muy abajo). Ahora la izquierda va
+   seguida, con las guías junto a los atajos, y la lista de registros tiene su propio desplazamiento. */
+html.pc #scr-home > .stack{grid-template-rows:auto auto auto 1fr;gap:0 28px}
+html.pc #scr-home > .stack > #mudanza{grid-row:1;margin-bottom:22px}
+html.pc .hp[data-hp="inicio"]{grid-area:2/1;margin-bottom:20px}
+html.pc .hp[data-hp="campo"]{grid-area:3/1;margin-bottom:20px}
+html.pc .hp[data-hp="mas"]{grid-area:4/1}
+html.pc .hp[data-hp="inicio"],html.pc .hp[data-hp="mas"]{gap:16px}
+html.pc .hp[data-hp="registros"]{grid-area:2/2/span 3;align-self:start;position:sticky;top:var(--pc-alto-cab,76px);max-height:calc(100vh - var(--pc-alto-cab,76px) - 16px);min-height:420px;overflow-y:auto;overscroll-behavior:contain;padding-right:8px;scrollbar-gutter:stable}
 html.pc .home-acciones{position:static}
-html.pc #h-ult-sec,html.pc #h-guias-sec{display:none !important}
+html.pc #h-ult-sec,html.pc #h-guias-sec .h-link,html.pc .hp[data-hp="campo"] .h-mapa,html.pc .hp[data-hp="campo"] #btn-conf{display:none !important}
 html.pc .h-filtros{margin:0;padding:0}
 </style>
 
@@ -3425,7 +3431,7 @@ async function makeSanitarioPdf(w, S, extra){ extra=extra||{};
 <script>
 (function(){
 'use strict';
-const APP_VERSION = '5.0.1';
+const APP_VERSION = '5.0.2';
 const ESQUEMA = 'manejo-ypoti/3.7';
 const ESTANCIAS = ['Ypoti','Ybypora','Cafetalera','La Esperanza','Santa Clara','Lusipar','Oro Verde','Santa Maria','Cielo Azul','Bella Vista','Cerro Memby'];
 const OTRA = 'Otra…';
