@@ -1960,6 +1960,7 @@ html.pc .h-filtros{margin:0;padding:0}
     <h2>✝️🩺 Informe de sanidad y mortandad</h2>
     <p style="font-size:15px;color:var(--ink-2)"><b>Parte 1 · Mortandad:</b> muertes del período con el stock medio, el % de mortandad y la proyección a 12 meses, gráficos por causa y por raza, los animales que murieron después de recibir medicamento, cada ocurrencia con sus fotos y el mapa de la estancia. <b>Parte 2 · Sanidad:</b> morbilidad y medicaciones por mes, como en el FOCO, con el Excel.</p>
     <label class="f"><span class="req">Estancia</span><select id="mort-estancia"></select></label>
+    <div class="msg hidden" id="mort-todas-nota">Sale un solo PDF: primero el cuadro con todas las estancias y después el informe de cada una con muertes en el período. Tarda varios minutos: deje el app abierto. Si el período pasa de 45 días, sale sin las fotos.</div>
     <label class="f" id="wrap-mort-otra" style="display:none"><span class="req">Nombre de la estancia</span><input type="text" id="mort-estancia-otra" placeholder="Tal como se escribió en los registros" autocomplete="off"></label>
     <div class="seg" id="mort-atajos" style="flex-wrap:wrap"><button type="button" data-r="mes_ant">Mes pasado</button><button type="button" data-r="mes">Este mes</button><button type="button" data-r="d30">30 días</button><button type="button" data-r="d90">90 días</button><button type="button" data-r="ano">Este año</button></div>
     <div class="row" style="flex-wrap:nowrap"><label class="f" style="flex:1;min-width:0"><span class="req">Desde</span><input type="date" id="mort-desde"></label><label class="f" style="flex:1;min-width:0"><span class="req">Hasta</span><input type="date" id="mort-hasta"></label></div>
@@ -2961,7 +2962,7 @@ async function makeMortandadPdf(w, data, extra){
   const titulo=(t,extra)=>{ need(40+(extra||0)); y-=10; txt(t,M,y-14,14,bold,verde); y-=20; page.drawLine({start:{x:M,y:y},end:{x:M+CW,y:y},thickness:0.6,color:line}); y-=8; };
   const kv=(k,v,kw,col)=>{ kw=kw||120; const f2=col?bold:font; const ls=wrap(v,9.5,f2,CW-kw); need(ls.length*12+2); txt(k,M,y-9.5,9.5,bold,ink); ls.forEach((l,i)=>txt(l,M+kw,y-9.5-i*12,9.5,f2,col?hex(col):ink)); y-=ls.length*12+3; };
   /* v4.6.2: cada foto se achica a 800 px y JPEG 0,72 antes de entrar al PDF (el archivo queda liviano aunque la foto original sea pesada) */
-  const achicar=du=>new Promise(res=>{ try{ const im=new Image(); im.onload=()=>{ try{ const s=Math.min(1,800/Math.max(im.naturalWidth,im.naturalHeight)); const c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*s); c.height=Math.round(im.naturalHeight*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.72)); }catch(e){ res(du); } }; im.onerror=()=>res(du); im.src=du; }catch(e){ res(du); } });
+  const achicar=du=>new Promise(res=>{ try{ const im=new Image(); im.onload=()=>{ try{ const s=Math.min(1,800/Math.max(im.naturalWidth,im.naturalHeight)); const c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*s); c.height=Math.round(im.naturalHeight*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.72)); }catch(e){ res(du); } }; im.onerror=()=>res(du); setTimeout(()=>res(du),15000); im.src=du; }catch(e){ res(du); } });
   const embed=async(du)=>{ try{ du=await achicar(du); const b64=du.split(',')[1]; const bytes=Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0)); return /^data:image\/png/.test(du) ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes); }catch(e){ return null; } };
   // ---- datos ----
   const regs=(data.registros||[]).filter(o=>o.tipo_evento==='mortalidad'); const ft=x=>String(x||'').slice(0,10);
@@ -2991,6 +2992,9 @@ async function makeMortandadPdf(w, data, extra){
     G3.forEach(([g,t,sub],k)=>{ const x=M+k*(bw+gap), n=GR[g].length; page.drawRectangle({x,y:y-bh,width:bw,height:bh,color:campo,borderColor:line,borderWidth:0.6}); page.drawRectangle({x,y:y-4,width:bw,height:4,color:hex(MORT_GCOL[g])});
       txt(t,x+9,y-17,8.4,bold,ink); txt(sub,x+9,y-27,7.2,ital,grey); txt(String(n),x+9,y-50,20,bold,hex(g==='inevitable'?'#B45309':g==='indeterminada'?'#5E6963':'#B3261E')); const nw=tw(String(n),20,bold); txt((n===1?'muerte':'muertes')+(reales?' · '+Math.round(n*100/reales)+'%':''),x+14+nw,y-50,9,font,ink); det[k].forEach((l,i)=>txt(l,x+9,y-62-i*9.6,7.8,font,ink)); });
     y-=bh+4; parrafo('% sobre '+reales+(reales===1?' muerte':' muertes')+'.'+(GR.no_muerte.length?' Aparte, '+GR.no_muerte.length+(GR.no_muerte.length===1?' baja que no es muerte':' bajas que no son muerte')+' ('+causasDe(GR.no_muerte)+').':''),7.8,ital,grey); y-=2; }
+  if(extra.resumen){ const cu=l=>{ const c={}; l.forEach(o=>{ const k=mortCausaNorm(o.causa_probable); c[k]=(c[k]||0)+1; }); return c; };
+    Object.assign(extra.resumen,{total:delMes.length, reales, ev:GR.evitable.length, inev:GR.inevitable.length, desc:GR.indeterminada.length, nomuerte:GR.no_muerte.length, ant:delAnt.filter(o=>grupo0(o.causa_probable)!=='no_muerte').length, causas:{evitable:cu(GR.evitable), inevitable:cu(GR.inevitable), indeterminada:cu(GR.indeterminada), no_muerte:cu(GR.no_muerte)},
+      rojos:delMes.filter(alerta).map(o=>({n:delMes.indexOf(o)+1, fecha:ft(o.fecha_evento), causa:mortCausaNorm(o.causa_probable), ide:mortIde(o.nro_boton)||String(o.nro_boton||'-'), nuevo:nuevoEn(o), estadia:mortEstadiaTxt(estDe(o)), med:[...new Set(medDe(o).map(m=>m.medicamento))].join(', ')}))}); }
   // ---- resumen ----
   titulo(R.mesEntero?'Resumen del mes':'Resumen del período ('+R.dias+' días)');
   kv('Muertes registradas', String(delMes.length)+(delMes.length===1?' animal':' animales')+(GR.no_muerte.length?', '+GR.no_muerte.length+' por faena interna o abigeo':'')+' ('+(R.mesEntero?'mes anterior, '+R.antTxt:R.antTxt)+': '+delAnt.length+')', 130);
@@ -3010,6 +3014,7 @@ async function makeMortandadPdf(w, data, extra){
   if(extra.rodeo && extra.rodeo.cab!=null) kv((extra.rodeo&&extra.rodeo.fuente?'Rodeo ('+extra.rodeo.fuente+')':'Rodeo (ControlPasto)'), guiaNum(extra.rodeo.cab,0)+' cabezas'+(extra.rodeo.fecha?' al '+fmtDate(extra.rodeo.fecha):'')+(delMes.length&&extra.rodeo.cab&&!(extra.analisis&&extra.analisis.stock_medio)?' · mortandad del período '+(reales*100/extra.rodeo.cab).toFixed(2).replace('.',',')+'%'+(GR.no_muerte.length?' (sin faena interna ni abigeo)':''):''), 130);
   if(registraron.length) kv('Registraron', registraron.join(', '), 130);
   parrafo('Fuente: registros de mortandad cargados en el app Registro de manejo (fotos del botón y del animal, causa elegida por quien registró, ubicación del teléfono o punto en el mapa). Los brincos se guardan normalizados al IDE de 15 dígitos.', 7.6, ital, grey);
+  if(data.sin_fotos) parrafo('Sin fotos: el servidor no alcanzó a mandarlas. Con mejor señal, vuelva a pedir el informe.', 8.4, bold, hex('#B3261E'));
   if(!(extra.analisis&&extra.analisis.ok!==false)) parrafo('El servidor no devolvió a tiempo los indicadores del período (stock medio, % de mortandad y proyección a 12 meses). Vuelva a generar el informe para tenerlos.', 8.4, bold, hex('#B3261E'));
   // ---- v4.12: indicadores del período, evitables / inevitables, causas, raza, estacionalidad y medicados ----
   const A=(extra.analisis&&extra.analisis.ok!==false)?extra.analisis:null;
@@ -3022,7 +3027,7 @@ async function makeMortandadPdf(w, data, extra){
       txt(String(it.n)+(it.sub?' '+it.sub:''),x+LW+bw+3,yy-9,7.6,bold,ink); yy-=13; }); return y0-yy; };
   const altoBarras=n=>n*13;
   const COLW=(CW-16)/2, XD=M+COLW+16; /* dos columnas */
-  if(A){ titulo('Indicadores del período', 80);
+  if(A&&!A.parcial){ titulo('Indicadores del período', 80);
     kv('Stock medio', A.stock_medio!=null?guiaNum(A.stock_medio,0)+' cabezas ('+(A.stock_fuente||'ControlPasto')+', promedio día a día del período'+(A.controlpasto_al&&!A.stock_fuente?'; manejo hasta '+fmtDate(A.controlpasto_al):'')+')':'sin datos del ControlPasto'+(A.error_pasto?' ('+A.error_pasto+')':''), 150);
     kv('Mortandad del período', A.muertes_app+(A.muertes_app===1?' muerte':' muertes')+(A.bajas_no_muerte?' (no se cuentan '+A.bajas_no_muerte+' de abigeo o faena interna)':'')+(A.tasa!=null?' · '+pctF(A.tasa,3)+' del stock medio':''), 150);
     if(A.proyeccion&&A.proyeccion.anual!=null){ const sm=mortSemaforo(A.proyeccion.anual); kv('Proyección 12 meses', pctF(A.proyeccion.anual)+' anualizada con estacionalidad ('+sm.t+') · '+pctF(A.proyeccion.anual_simple)+' anualizada simple (× 365 / '+A.proyeccion.dias+' días)', 150, sm.c); }
@@ -3117,7 +3122,7 @@ async function makeMortandadPdf(w, data, extra){
     String(extra.conclusion.texto).split(/\n+/).forEach(p=>{ p=p.trim(); if(!p) return; const esTit=/^(#+\s*|\*\*.*\*\*$|\d+\.\s)/.test(p)&&p.length<90; const t=p.replace(/^#+\s*/,'').replace(/\*\*/g,''); const esItem=/^[-•*]\s/.test(t); parrafo(esItem?'· '+t.replace(/^[-•*]\s/,''):t, esTit?9.8:9, esTit?bold:font, ink, CW-(esItem?10:0), M+(esItem?10:0)); });
     parrafo('Texto escrito por la IA ('+(extra.conclusion.modelo||'')+') a partir de los registros del mes: puede equivocarse. Revisar antes de tomar decisiones.', 7.6, ital, grey); }
   // ---- pie ----
-  pages.forEach((p,i)=>{ p.drawLine({start:{x:M,y:28},end:{x:M+CW,y:28},thickness:0.5,color:line}); const t='Generado '+new Date().toLocaleString('es-PY')+' por '+(extra.usuario||'')+' · App Registro de manejo · Rural Bioenergía S.A.'; p.drawText(ansi(t),{x:M,y:16,size:7,font,color:grey}); const pg='Página '+(i+1)+' de '+pages.length; p.drawText(ansi(pg),{x:M+CW-font.widthOfTextAtSize(pg,7),y:16,size:7,font,color:grey}); });
+  pages.forEach((p,i)=>{ p.drawLine({start:{x:M,y:28},end:{x:M+CW,y:28},thickness:0.5,color:line}); const t='Generado '+new Date().toLocaleString('es-PY')+' por '+(extra.usuario||'')+' · App Registro de manejo · Rural Bioenergía S.A.'; p.drawText(ansi(t),{x:M,y:16,size:7,font,color:grey}); if(extra.sin_numero) return; const pg='Página '+(i+1)+' de '+pages.length; p.drawText(ansi(pg),{x:M+CW-font.widthOfTextAtSize(pg,7),y:16,size:7,font,color:grey}); });
   return await pdf.save();
 }
 /* PDF simple de texto (informe o respuesta de la IA): título, subtítulo, párrafos y nota al pie */
@@ -3408,6 +3413,38 @@ function sanXlsx(S){ const F=iso=>iso?iso.split('-').reverse().join('/'):'';
     {nombre:'Medicamentos', filas:[['Medicamento','Aplicações','Animais','Dose total']].concat(S.medicamentos.map(m=>[m.k,m.n,m.animales,m.dosis])), anchos:[28,11,9,22]} ];
   return window.XlsxLite.escribirXlsx(hojas); }
 /* PDF del informe */
+/* v5.2.0: tapa del informe de todas las estancias (cuadro por estancia + animales con contorno rojo) y unión con el informe de cada una */
+async function mortTodasUnir(w, R, filas, partes, o){ const {PDFDocument, StandardFonts, rgb}=window.PDFLib; const ansi=guiaAnsi; const F=iso=>iso?String(iso).slice(0,10).split('-').reverse().join('/'):''; const hex=h=>{ const n=parseInt(String(h).slice(1),16); return rgb(((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255); };
+  const docs=[]; for(const b of partes) docs.push(await PDFDocument.load(b)); const ini=[]; const sum=(f)=>filas.reduce((a,x)=>a+(f(x)||0),0);
+  const tapa=async(nTapa)=>{ let n=nTapa+1; docs.forEach((d,i)=>{ ini[i]=n; n+=d.getPageCount(); });
+    const pdf=await PDFDocument.create(); pdf.setTitle('Informe de sanidad y mortandad - Todas las estancias - '+R.corto); pdf.setAuthor('App Registro de manejo · Rural Bioenergía'); const font=await pdf.embedFont(StandardFonts.Helvetica), bold=await pdf.embedFont(StandardFonts.HelveticaBold), ital=await pdf.embedFont(StandardFonts.HelveticaOblique);
+    const W=595.28, H=841.89, M=40, CW=W-2*M, BOT=46; const ink=hex('#16201B'), grey=hex('#5E6963'), line=hex('#D7DDD8'), verde=hex('#04522B'), campo=hex('#F3F5F2'), rojo=hex('#B3261E'); let page, y; const nueva=()=>{ page=pdf.addPage([W,H]); y=H-M; }; const need=h=>{ if(y-h<BOT) nueva(); };
+    const tw=(t,s,f)=>(f||font).widthOfTextAtSize(ansi(t),s); const txt=(t,x,yy,s,f,c)=>page.drawText(ansi(t),{x,y:yy,size:s,font:f||font,color:c||ink}); const der=(t,x,yy,s,f,c)=>txt(t,x-tw(t,s,f),yy,s,f,c);
+    const wrap=(t,s,f,mw)=>{ const out=[]; let cur=''; ansi(String(t==null?'':t)).split(/\s+/).forEach(p=>{ const q=cur?cur+' '+p:p; if(f.widthOfTextAtSize(q,s)>mw&&cur){ out.push(cur); cur=p; } else cur=q; }); if(cur) out.push(cur); return out; };
+    const parrafo=(t,s,f,c)=>{ wrap(t,s,f,CW).forEach(l=>{ need(s+3); txt(l,M,y-s,s,f,c); y-=s+3; }); y-=3; }; const titulo=(t,ex)=>{ need(40+(ex||0)); y-=10; txt(t,M,y-14,14,bold,verde); y-=20; page.drawLine({start:{x:M,y},end:{x:M+CW,y},thickness:0.6,color:line}); y-=8; };
+    nueva(); { const t='TODAS LAS ESTANCIAS'; txt(t,(W-tw(t,22,bold))/2,y-22,22,bold,verde); y-=26; const s='Rural Bioenergía S.A. · Paraguay'; txt(s,(W-tw(s,9,ital))/2,y-9,9,ital,grey); y-=14; page.drawLine({start:{x:M,y},end:{x:M+CW,y},thickness:1.4,color:verde}); y-=18; const u='Sanidad y mortandad de bovinos - '+(R.mesEntero?R.corto:'Período '+R.corto); txt(u,(W-tw(u,12,bold))/2,y-12,12,bold,ink); y-=24; }
+    const reales=sum(f=>f.reales), nom=sum(f=>f.nomuerte); const cs=g=>{ const c={}; filas.forEach(f=>{ const x=(f.causas||{})[g]||{}; Object.keys(x).forEach(k=>{ c[k]=(c[k]||0)+x[k]; }); }); return Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b)).map(k=>k+' '+c[k]).join(' · '); };
+    { const G3=[['evitable','CAUSAS EVITABLES','sanitarias: enfermedad o nutrición','ev','#B3261E'],['inevitable','CAUSAS INEVITABLES','accidente o causa natural','inev','#B45309'],['indeterminada','CAUSAS DESCONOCIDAS','sin diagnóstico','desc','#5E6963']]; const gap=10, bw=(CW-2*gap)/3; const det=G3.map(([g])=>wrap(cs(g)||'ninguna',7.8,font,bw-18)); const bh=62+Math.max(...det.map(l=>l.length))*9.6;
+      G3.forEach(([g,t,sub,k,col],i)=>{ const x=M+i*(bw+gap), n=sum(f=>f[k]); page.drawRectangle({x,y:y-bh,width:bw,height:bh,color:campo,borderColor:line,borderWidth:0.6}); page.drawRectangle({x,y:y-4,width:bw,height:4,color:hex(MORT_GCOL[g])}); txt(t,x+9,y-17,8.4,bold); txt(sub,x+9,y-27,7.2,ital,grey); txt(String(n),x+9,y-50,20,bold,hex(col)); txt((n===1?'muerte':'muertes')+(reales?' · '+Math.round(n*100/reales)+'%':''),x+14+tw(String(n),20,bold),y-50,9); det[i].forEach((l,q)=>txt(l,x+9,y-62-q*9.6,7.8)); }); y-=bh+4;
+      parrafo('% sobre '+reales+(reales===1?' muerte':' muertes')+' en '+(k=>k+(k===1?' estancia':' estancias'))(filas.filter(f=>f.reales).length)+'.'+(nom?' Aparte, '+nom+(nom===1?' baja que no es muerte':' bajas que no son muerte')+' ('+cs('no_muerte')+').':''),7.8,ital,grey); }
+    titulo('Por estancia', 60);
+    const X=[M+CW*0.335, M+CW*0.425, M+CW*0.525, M+CW*0.63, M+CW*0.715, M+CW*0.80, M+CW*0.895, M+CW]; const cab=[['Muertes',''],['Evitables',''],['Inevitab.',''],['Desconoc.',''],['Contorno','rojo'],['Período','anterior'],['% del','rodeo'],['Página','']];
+    const cabeza=()=>{ page.drawRectangle({x:M,y:y-25,width:CW,height:25,color:hex('#E4EAE5')}); txt('Estancia',M+5,y-15,8,bold); cab.forEach(([a,b],i)=>{ der(a,X[i]-4,y-(b?11:15),7.6,bold); if(b) der(b,X[i]-4,y-20,7.6,bold); }); y-=25; }; need(60); cabeza();
+    const pct=(a,b)=>b?(a*100/b).toFixed(2).replace('.',',')+'%':'-'; const fila=(nom2,v,neg,rojos)=>{ if(y-17<BOT){ nueva(); cabeza(); } if(neg) page.drawRectangle({x:M,y:y-17,width:CW,height:17,color:campo}); txt(nom2,M+5,y-12,9,neg?bold:font); v.forEach((t,i)=>der(t,X[i]-4,y-12,9,neg||(i===4&&rojos)?bold:font,i===4&&rojos?rojo:ink)); y-=17; page.drawLine({start:{x:M,y},end:{x:M+CW,y},thickness:0.4,color:line}); };
+    filas.forEach((f,i)=>fila(f.estancia,[String(f.reales),String(f.ev),String(f.inev),String(f.desc),String((f.rojos||[]).length),String(f.ant),pct(f.reales,f.rodeo),String(ini[i])],false,(f.rojos||[]).length));
+    { const con=filas.filter(f=>f.rodeo); const todos=con.length===filas.length&&filas.length; fila('Total',[String(reales),String(sum(f=>f.ev)),String(sum(f=>f.inev)),String(sum(f=>f.desc)),String(sum(f=>(f.rojos||[]).length)),String(sum(f=>f.ant)),todos?pct(reales,sum(f=>f.rodeo)):'-',''],true,sum(f=>(f.rojos||[]).length)); } y-=4;
+    parrafo('No se cuentan faena interna ni abigeo. % del rodeo: muertes del período sobre el rodeo promedio del ControlPasto (o del Bovino.OS en el confinamiento)'+(filas.some(f=>!f.rodeo)?'; «-» = no se tuvo el rodeo':'')+'. Contorno rojo: murió con menos de '+MORT_DIAS_NUEVO+' días en la propiedad o había recibido medicación.', 7.8, ital, grey);
+    if(o.sin&&o.sin.length) parrafo('Sin muertes registradas en el período: '+o.sin.join(', ')+'. Puede ser que no hubo o que no se cargaron.', 9, font, ink);
+    if(o.malas&&o.malas.length) parrafo('El servidor no respondió por: '+o.malas.join(', ')+'. No están en este informe; vuelva a pedirlo.', 9, bold, rojo);
+    const sinSan=filas.filter(f=>f.sin_sanidad).map(f=>f.estancia); if(sinSan.length) parrafo('Sin la parte sanitaria (el servidor no respondió a tiempo): '+sinSan.join(', ')+'.', 9, bold, rojo);
+    if(o.sinAnalisis) parrafo('No llegaron las medicaciones de otras estancias: puede faltar algún contorno rojo.', 9, bold, rojo);
+    if(o.sinFotos) parrafo('Sin fotos: '+(R.dias>45?'el período pasa de 45 días.':'el servidor no alcanzó a mandarlas.')+' El informe de una sola estancia las trae.', 9, font, grey);
+    const RJ=[].concat(...filas.map((f,i)=>(f.rojos||[]).map(x=>Object.assign({est:f.estancia, pag:ini[i]},x)))); if(RJ.length){ titulo('Animales con contorno rojo ('+RJ.length+')', 50); RJ.forEach(x=>{ const l1=x.est+', nº '+x.n+' · '+F(x.fecha)+' · '+x.causa+' · '+x.ide; const l2=[x.nuevo||x.estadia?'En la propiedad: '+(x.estadia||'sin dato'):null, x.med?'Medicado con '+x.med:null].filter(Boolean).join(' · '); const w2=wrap(l2,8.6,font,CW-12); need(14+w2.length*11); page.drawRectangle({x:M,y:y-12-w2.length*11,width:2.4,height:11+w2.length*11,color:hex('#D7301F')}); txt(l1,M+9,y-10,9.2,bold); w2.forEach((l,q)=>txt(l,M+9,y-21-q*11,8.6,font,grey)); y-=18+w2.length*11; }); }
+    return pdf; };
+  let t=await tapa(1); if(t.getPageCount()!==1){ const n=t.getPageCount(); t=await tapa(n); }
+  for(const d of docs){ (await t.copyPages(d, d.getPageIndices())).forEach(p=>t.addPage(p)); }
+  const font=await t.embedFont(StandardFonts.Helvetica); const ps=t.getPages(); const nT=ps.length-docs.reduce((a,d)=>a+d.getPageCount(),0); ps.forEach((p,i)=>{ const g='Página '+(i+1)+' de '+ps.length; const x=p.getWidth()-40; p.drawText(ansi(g),{x:x-font.widthOfTextAtSize(ansi(g),7),y:16,size:7,font,color:hex('#5E6963')}); if(i<nT){ p.drawLine({start:{x:40,y:28},end:{x,y:28},thickness:0.5,color:hex('#D7DDD8')}); p.drawText(ansi('Generado '+new Date().toLocaleString('es-PY')+' por '+(o.usuario||'')+' · App Registro de manejo · Rural Bioenergía S.A.'),{x:40,y:16,size:7,font,color:hex('#5E6963')}); } });
+  return await t.save(); }
 async function makeSanitarioPdf(w, S, extra){ extra=extra||{};
   const {PDFDocument, StandardFonts, rgb} = window.PDFLib; const ansi=s=>String(s==null?'':s).replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7E\xA0-\xFF]/g,'?');
   const hex=h=>{ const n=parseInt(String(h).slice(1),16); return rgb(((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255); }; const F=iso=>iso?String(iso).slice(0,10).split('-').reverse().join('/'):'';
@@ -3476,13 +3513,13 @@ async function makeSanitarioPdf(w, S, extra){ extra=extra||{};
     S.planMeds.map(m=>({f:F(m.fecha),s:m.sexo,r:m.raza,c:m.corral||'—',n:m.numero||'—',si:m.sintomas||'—',m:m.medicamento,d:m.dosis==null?'—':String(m.dosis).replace('.',',')+' '+(m.unidad||'')})),{size:7.4});
   else parrafo('No hay aplicaciones de medicamento en el período.',9,ital,grey);
   parrafo('Sexo y raza: los que se cargaron en el registro (son opcionales); si no se cargaron, los de la ficha del animal en la base de datos. El Excel que acompaña este informe trae las hojas "BD Mortes" y "BD Medicações" con las mismas columnas de la planilla de FOCO.',7.6,ital,grey);
-  pages.forEach((p,i)=>{ const t=ansi('Generado '+new Date().toLocaleString('es-PY')+'  ·  App Registro de manejo  ·  página '+(i+1)+' de '+pages.length); p.drawText(t,{x:p.getWidth()-M-font.widthOfTextAtSize(t,7),y:18,size:7,font,color:grey}); });
+  pages.forEach((p,i)=>{ const t=ansi('Generado '+new Date().toLocaleString('es-PY')+'  ·  App Registro de manejo'+(extra.sin_numero?'':'  ·  página '+(i+1)+' de '+pages.length)); p.drawText(t,{x:extra.sin_numero?M:p.getWidth()-M-font.widthOfTextAtSize(t,7),y:18,size:7,font,color:grey}); });
   return await pdf.save(); }
 </script>
 <script>
 (function(){
 'use strict';
-const APP_VERSION = '5.1.1';
+const APP_VERSION = '5.2.0';
 const ESQUEMA = 'manejo-ypoti/3.7';
 const ESTANCIAS = ['Ypoti','Ybypora','Cafetalera','La Esperanza','Santa Clara','Lusipar','Oro Verde','Santa Maria','Cielo Azul','Bella Vista','Cerro Memby'];
 const OTRA = 'Otra…';
@@ -3647,8 +3684,8 @@ function db(){
     const r = indexedDB.open('manejo-ypoti', 2);
     r.onupgradeneeded = e => { const d=e.target.result; if(!d.objectStoreNames.contains('registros')){ const st=d.createObjectStore('registros',{keyPath:'id'}); st.createIndex('estado','estado'); st.createIndex('creado_en','creado_en'); }
       if(!d.objectStoreNames.contains('heces_fotos')){ const hf=d.createObjectStore('heces_fotos',{keyPath:'id'}); hf.createIndex('registro','registro'); } };
-    r.onsuccess = e => res(e.target.result);
-    r.onerror = e => rej(e.target.error);
+    r.onsuccess = e => { const d=e.target.result; d.onclose=()=>{ dbp=null; }; res(d); }; /* v5.2.0: iOS corta la base al volver de una pausa larga; la próxima vez se abre de nuevo */
+    r.onerror = e => { dbp=null; rej(e.target.error); };
   });
   return dbp;
 }
@@ -5971,7 +6008,7 @@ async function syncPendientes(){
     await rescatarSinPublicar();
     const todos=await dbAll(); const all=todos.filter(w=>w.tipo!=='informe' && w.publicar && w.estado!=='enviado' && w.estado!=='borrador'); for(const w of all){ if(publicandoIds.has(w.id) || !usrPuede(w.registro.estancia)) continue; publicandoIds.add(w.id); try{ const files=await buildFiles(w); const rs=await postToEndpoint(w,files); await markEnvio(w.id,'servidor', rs&&rs.resp&&rs.resp.aviso||null); publicandoIds.delete(w.id); }catch(e){ publicandoIds.delete(w.id); console.warn('sync',w.id,e); await anotarError(w.id, e); if(RECHAZO.test(String(e.message||e))){ await enCola(async()=>{ const w2=await dbGet(w.id); if(w2){ w2.publicar=false; w2.clave=null; logEntry(w2,'rechazado por el servidor', String(e.message||e)); await dbPut(w2); } }); } } }
     for(const w of todos.filter(w=>w.estado==='borrador' && w.borrador_db && w.borrador_db.pendiente)){ await enviarBorradorBD(w.id); }
-    for(const w of todos.filter(w=>w.tipo==='informe' && (w.estado==='pendiente'||w.estado==='generando'))){ await generarInforme(w.id); }
+    for(const w of todos.filter(w=>w.tipo==='informe' && (w.estado==='pendiente'||w.estado==='generando'))){ generarInforme(w.id); } /* v5.2.0: sin esperar: un informe lento dejaba «Sincronizando…» y nada más se enviaba ni se bajaba */
     const pend=(await dbAll()).filter(w=>w.registro && esSolicitud(w.registro.tipo_evento) && w.estado==='enviado' && solEstadoInfo(w).key==='pendiente'); if(pend.length){ const camb=await consultarSolicitudes(pend, true); camb.forEach(w=>toast('Solicitud '+solEstadoInfo(w).txt.toLowerCase()+': '+(w.registro.datos.categoria||'')+' a '+(w.registro.datos.destino_nombre||''))); } }
   finally{ syncing=false; renderHome(); }
 }
@@ -6057,7 +6094,7 @@ function waTituloInforme(w){ const per=(w.desde&&w.hasta)?fmtDate(w.desde)+' a '
   if(c==='conf') return {titulo:'Guía del confinamiento', detalle:w.foto?'foto del Bovino.OS de '+fmtDT(new Date(String(w.foto).length<=19?w.foto+'-03:00':w.foto).toISOString()):'corrales y lotes del Bovino.OS'};
   return {titulo:'Informe de trazabilidad '+per, detalle:(w.cantidad!=null?w.cantidad+' registros':'PDF')+' · con el CSV de brincos en el app'}; }
 async function avisarInformes(){ if(waEnviando || !USR || !navigator.onLine || !cfg.endpoint) return; waEnviando=true;
-  try{ const ws=(await dbAll()).filter(w=>w.tipo==='informe' && w.estado==='listo' && w.pdf && !w.wa && w.generado_en && Date.parse(w.generado_en)>=WA_DESDE && (w.wa_intentos||0)<5);
+  try{ const ws=(await dbAll()).filter(w=>w.tipo==='informe' && w.estado==='listo' && w.pdf && !w.wa && !w.todas /* v5.2.0: el de todas las estancias queda solo en el teléfono de quien lo pidió */ && w.generado_en && Date.parse(w.generado_en)>=WA_DESDE && (w.wa_intentos||0)<5);
     for(const w of ws){ try{ const t=waTituloInforme(w); const bytes=new Uint8Array(await w.pdf.arrayBuffer());
         const res=await fetchSrv(cfg.endpoint,{method:'POST', body:JSON.stringify({tipo:'aviso_informe', usuario:USR.codigo, id:w.id+':'+w.generado_en, clase:w.clase||'trazabilidad', estancia:w.estancia||'', titulo:t.titulo, detalle:t.detalle, nombre:w.nombre||'informe.pdf', pdf_base64:b64(bytes)}), redirect:'follow'}, 180000);
         const j=JSON.parse(await res.text()); const w2=await dbGet(w.id); if(!w2) continue; if(j.ok) w2.wa=new Date().toISOString(); else w2.wa_intentos=(w2.wa_intentos||0)+1; await dbPut(w2); }
@@ -6092,7 +6129,7 @@ async function renderHome(){ try{ curralCargar().catch(()=>{}); }catch(e){} clea
       else if(w.clase==='sanitario'){ b.querySelector('b').textContent='🩺 Informe sanitario · '+w.estancia; b.querySelector('span').textContent=fmtDate(w.desde)+' al '+fmtDate(w.hasta)+(w.cantidad!=null?' · '+w.cantidad+' muertes · '+(w.cantidad_med||0)+' medicaciones':'')+' · pedido '+fmtDT(w.creado_en); }
       else if(w.clase==='ia'){ b.querySelector('b').textContent=(w.modo==='pregunta'?'💬 Pregunta a la IA · ':'🤖 Informe de la IA · ')+w.estancia; b.querySelector('span').textContent=fmtDate(w.desde)+' al '+fmtDate(w.hasta)+(w.pregunta?' · «'+w.pregunta.slice(0,60)+(w.pregunta.length>60?'…':'')+'»':'')+' · '+(w.formato==='pdf'?'PDF':'texto'); }
       else if(w.clase==='conf'){ b.querySelector('b').textContent='🐂 Guía del confinamiento · '+w.estancia; b.querySelector('span').textContent=(w.estado==='listo'?'armada '+fmtDT(w.generado_en)+(w.foto?' · Bovino.OS '+fmtDT(confIso(w.foto)):''):'pedida '+fmtDT(w.creado_en))+(w.aviso?' · '+w.aviso:''); }
-      else if(w.clase==='guia'){ b.querySelector('b').textContent='🗺 Guía de la estancia · '+w.estancia; b.querySelector('span').textContent=(w.estado==='listo'?'armada '+fmtDT(w.generado_en)+(w.datos_hasta?' · ControlPasto hasta '+fmtDate(w.datos_hasta):''):'pedida '+fmtDT(w.creado_en))+(w.aviso?' · '+w.aviso:''); } else { b.querySelector('b').textContent='Informe de trazabilidad · '+w.estancia; b.querySelector('span').textContent=fmtDate(w.desde)+' al '+fmtDate(w.hasta)+(w.cantidad!=null?' · '+w.cantidad+' registros':'')+' · pedido '+fmtDT(w.creado_en); } const bd=b.querySelector('.badge'); if(w.estado==='listo'){ bd.textContent='Listo · toque para abrir'; bd.className='badge ok'; } else if(w.estado==='error'){ bd.textContent='Error'; bd.className='badge bad'; } else { bd.innerHTML='<span class="spin"></span>'+(navigator.onLine?'Generando…':'Esperando señal'); }
+      else if(w.clase==='guia'){ b.querySelector('b').textContent='🗺 Guía de la estancia · '+w.estancia; b.querySelector('span').textContent=(w.estado==='listo'?'armada '+fmtDT(w.generado_en)+(w.datos_hasta?' · ControlPasto hasta '+fmtDate(w.datos_hasta):''):'pedida '+fmtDT(w.creado_en))+(w.aviso?' · '+w.aviso:''); } else { b.querySelector('b').textContent='Informe de trazabilidad · '+w.estancia; b.querySelector('span').textContent=fmtDate(w.desde)+' al '+fmtDate(w.hasta)+(w.cantidad!=null?' · '+w.cantidad+' registros':'')+' · pedido '+fmtDT(w.creado_en); } const bd=b.querySelector('.badge'); if(w.estado==='listo'){ bd.textContent='Listo · toque para abrir'; bd.className='badge ok'; } else if(w.estado==='error'){ bd.textContent='Error'; bd.className='badge bad'; } else { bd.innerHTML='<span class="spin"></span><span></span>'; const pg=bd.lastElementChild; pg.dataset.infprog=w.id; pg.textContent=navigator.onLine||INF_VIVO[w.id]?infTxt(w.id):'Esperando señal'; }
       if(w.estado==='listo' && w.xlsx){ bd.textContent='Listo'; const acts=document.createElement('div'); acts.className='row'; acts.style.cssText='gap:6px;margin-top:6px;width:100%;flex-wrap:wrap'; const bp=document.createElement('span'); bp.className='btn small'; bp.setAttribute('role','button'); bp.dataset.inf='pdf'; bp.textContent='📄 PDF'; const bx=document.createElement('span'); bx.className='btn small'; bx.setAttribute('role','button'); bx.dataset.inf='xlsx'; bx.textContent='📊 Excel FOCO'; bx.title='Excel con las columnas de la planilla FOCO'; acts.appendChild(bp); acts.appendChild(bx); b.querySelector('.main').appendChild(acts); bx.addEventListener('click',ev=>{ ev.stopPropagation(); descargarXlsx(w); }); }
       if(w.estado==='listo' && w.csv){ bd.textContent='Listo'; const acts=document.createElement('div'); acts.className='row'; acts.style.cssText='gap:6px;margin-top:6px;width:100%;flex-wrap:wrap'; const bp=document.createElement('span'); bp.className='btn small'; bp.setAttribute('role','button'); bp.dataset.inf='pdf'; bp.textContent='📄 PDF'; const bc=document.createElement('span'); bc.className='btn small'; bc.setAttribute('role','button'); bc.dataset.inf='csv'; bc.textContent='📊 CSV de brincos'; acts.appendChild(bp); acts.appendChild(bc); b.querySelector('.main').appendChild(acts); bc.addEventListener('click',ev=>{ ev.stopPropagation(); descargarCsv(w); }); }
       b.addEventListener('click',()=>abrirInforme(w)); list.appendChild(envolverSwipe(b, w)); return; }
@@ -6146,14 +6183,14 @@ $('inf-op-traz').addEventListener('click',async()=>{ cerrarInformes();
   if(navigator.onLine) generarInforme(w.id);
 });
 function opcionesEstanciaSan(){ const l=opcionesEstancia().slice(); const i=l.indexOf(CONF_EST); if(i>=0) l.splice(i+1,0,CONF_V); return l; } /* v4.20.0: el confinamiento de la Ypoti como otra estancia */
-function pedirMortandad(){ return new Promise(res=>{ const m=$('mort-modal'); fillSelect($('mort-estancia'), opcionesEstanciaSan(), '— Elegir estancia —'); $('mort-estancia').value=estPorDefecto(); $('mort-estancia-otra').value=''; $('wrap-mort-otra').style.display='none';
+function pedirMortandad(){ return new Promise(res=>{ const m=$('mort-modal'); fillSelect($('mort-estancia'), (usrTodas()&&!opEsTratorista()?[MORT_TODAS]:[]).concat(opcionesEstanciaSan()), '— Elegir estancia —'); $('mort-estancia').value=estPorDefecto(); $('mort-todas-nota').classList.add('hidden'); $('mort-estancia-otra').value=''; $('wrap-mort-otra').style.display='none';
   const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); const atajo=k=>{ const h=new Date(); let a, b=new Date(h);
     if(k==='mes_ant'){ a=new Date(h.getFullYear(),h.getMonth()-1,1); b=new Date(h.getFullYear(),h.getMonth(),0); } else if(k==='mes') a=new Date(h.getFullYear(),h.getMonth(),1); else if(k==='d30'){ a=new Date(h); a.setDate(a.getDate()-29); } else if(k==='d90'){ a=new Date(h); a.setDate(a.getDate()-89); } else a=new Date(h.getFullYear(),0,1);
     $('mort-desde').value=iso(a); $('mort-hasta').value=iso(b); $('mort-atajos').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.r===k)); };
   $('mort-atajos').onclick=e=>{ const b=e.target.closest('button'); if(b) atajo(b.dataset.r); }; ['mort-desde','mort-hasta'].forEach(id=>{ $(id).oninput=()=>$('mort-atajos').querySelectorAll('button').forEach(x=>x.classList.remove('on')); });
   atajo(new Date().getDate()<=5?'mes_ant':'mes'); $('mort-err').classList.add('hidden'); m.classList.remove('hidden');
   const done=v=>{ m.classList.add('hidden'); $('mort-ok').onclick=null; $('mort-cancel').onclick=null; res(v); };
-  $('mort-estancia').onchange=()=>{ $('wrap-mort-otra').style.display=$('mort-estancia').value===OTRA?'flex':'none'; };
+  $('mort-estancia').onchange=()=>{ $('wrap-mort-otra').style.display=$('mort-estancia').value===OTRA?'flex':'none'; $('mort-todas-nota').classList.toggle('hidden', $('mort-estancia').value!==MORT_TODAS); };
   $('mort-cancel').onclick=()=>done(null);
   $('mort-ok').onclick=()=>{ const est=$('mort-estancia').value===OTRA?$('mort-estancia-otra').value.trim():$('mort-estancia').value; const desde=$('mort-desde').value, hasta=$('mort-hasta').value; const err=$('mort-err'); const e=[]; if(!est) e.push('Elija la estancia.'); if(!/^\d{4}-\d{2}-\d{2}$/.test(desde)||!/^\d{4}-\d{2}-\d{2}$/.test(hasta)) e.push('Indique desde y hasta.'); else if(hasta<desde) e.push('La fecha «hasta» es anterior a «desde».'); else if((new Date(hasta)-new Date(desde))/864e5>1096) e.push('El período no puede pasar de 3 años.'); if(e.length){ err.textContent=e.join(' '); err.classList.remove('hidden'); return; } done({estancia:est, desde, hasta}); }; }); }
 function pedirSanitario(){ return new Promise(res=>{ const m=$('sanit-modal'); fillSelect($('sanit-estancia'), opcionesEstanciaSan(), '— Elegir estancia —'); $('sanit-estancia').value=estPorDefecto(); $('sanit-estancia-otra').value=''; $('wrap-sanit-otra').style.display='none';
@@ -6177,8 +6214,9 @@ $('inf-op-mort').addEventListener('click',async()=>{ cerrarInformes();
   const p=await pedirMortandad(); if(!p) return;
   const clave=await pedirClave(p.estancia, {titulo:'Informe de sanidad y mortandad'}); if(clave===null) return;
   const R=mortRango({rango:{desde:p.desde, hasta:p.hasta}}); /* la consulta trae también el período anterior (para comparar) */
-  const w={ id:uuid(), tipo:'informe', clase:'mortandad', estado:navigator.onLine?'generando':'pendiente', estancia:p.estancia, rango:{desde:p.desde, hasta:p.hasta}, desde:R.antDesde, hasta:p.hasta, clave, creado_en:new Date().toISOString(), actualizado_en:new Date().toISOString(), pdf:null, con_sanidad:true, xlsx:null, nombre_xlsx:'FOCO_sanitario_'+slug(p.estancia)+'_'+p.desde+'_'+p.hasta+'.xlsx', nombre:'informe_sanidad_y_mortandad_'+slug(p.estancia)+'_'+p.desde+'_a_'+p.hasta+'.pdf', cantidad:null, error:null };
-  await dbPut(w); renderHome(); toast(navigator.onLine?'Generando el informe de sanidad y mortandad…':'Sin señal: el informe se generará cuando vuelva la conexión.');
+  const todas=p.estancia===MORT_TODAS;
+  const w={ id:uuid(), tipo:'informe', clase:'mortandad', todas, estancias:todas?[].concat(...ESTANCIAS.map(e=>e===CONF_EST?[e,CONF_V]:[e])):null, estado:navigator.onLine?'generando':'pendiente', estancia:p.estancia, rango:{desde:p.desde, hasta:p.hasta}, desde:R.antDesde, hasta:p.hasta, clave, creado_en:new Date().toISOString(), actualizado_en:new Date().toISOString(), pdf:null, con_sanidad:true, xlsx:null, nombre_xlsx:'FOCO_sanitario_'+slug(p.estancia)+'_'+p.desde+'_'+p.hasta+'.xlsx', nombre:'informe_sanidad_y_mortandad_'+slug(p.estancia)+'_'+p.desde+'_a_'+p.hasta+'.pdf', cantidad:null, error:null };
+  await dbPut(w); renderHome(); toast(navigator.onLine?'Generando el informe. Deje el app abierto hasta que diga «Listo».':'Sin señal: el informe se generará cuando vuelva la conexión.');
   if(navigator.onLine) generarInforme(w.id);
 });
 function pedirIA(modo){ return new Promise(res=>{ const m=$('ia-modal'); const preg=modo==='pregunta'; $('ia-titulo').textContent=preg?'💬 Preguntar a la IA':'🤖 Pedir informe a la IA'; $('ia-texto-ayuda').textContent=preg?'La IA responde con los registros de la estancia en el período que elija (no mira fotos ni otros sistemas). Puede cometer errores: revise la respuesta.':'La IA lee los registros de la estancia en el período y escribe un informe: movimientos, mortandad, nacimientos, sanidad, inconformidades y recomendaciones. Puede cometer errores: revise lo que dice antes de usarlo.';
@@ -6205,35 +6243,91 @@ async function informeFallo(id, e){ const w2=await dbGet(id); if(!w2) return; co
   else if(e&&e.servidor||/inválida|HTTP/i.test(msg)){ w2.estado='error'; w2.error=msg; }
   else { w2.estado='pendiente'; w2.error='Sin conexión con el servidor; se reintentará solo.'; }
   w2.actualizado_en=new Date().toISOString(); await dbPut(w2); renderHome(); }
-/* pide la historia de cada animal muerto, de a 4, con un tope de tiempo para todos: {IDE: respuesta | null (no respondió)} */
-async function mortHistorias(regs, tope){ const out={}; if(!USR||!USR.codigo) return out; const ides=[...new Set(regs.map(o=>mortIde(o.nro_boton)).filter(Boolean))]; const fin=Date.now()+(tope||200000); let i=0;
-  const uno=async()=>{ while(i<ides.length){ const ide=ides[i++]; const queda=fin-Date.now(); if(queda<3000){ out[ide]=null; continue; } try{ out[ide]=await postServidor({tipo:'buscar_animal', usuario:USR.codigo, texto:ide}, Math.min(queda,90000)); }catch(e){ out[ide]=null; } } };
-  await Promise.all([uno(),uno(),uno(),uno()]); return out; }
-async function generarMortandad(w){ const R=mortRango(w); let j; try{ j=await postServidor({tipo:'consulta', clave:w.clave, estancia:w.estancia, desde:w.desde, hasta:w.hasta, con_fotos:true, fotos_desde:R.desde, fotos_px:480, separar_conf:true}); /* v4.6.4: solo las fotos del período, en miniatura */ }
-  catch(e){ await informeFallo(w.id, e); return; }
-  /* v4.15.10: lo que completa el informe (conclusión de la IA, análisis, parte sanitaria) se pide todo a la vez y con un tope de 3 minutos cada uno:
-     si algo tarda, el informe sale igual sin esa parte (antes se pedía de a uno y cada pedido podía esperar más de 5 minutos) */
-  const AUX=window.__SRV_AUX||180000; const pIA=USR?postServidor({tipo:'informe_ia', usuario:USR.codigo, estancia:w.estancia, desde:R.desde, hasta:R.hasta, modo:'mortandad'}, AUX).catch(()=>null):Promise.resolve(null);
-  const pAn=postServidor(Object.assign({tipo:'mortandad_analisis', estancia:w.estancia, desde:R.desde, hasta:R.hasta, con_fotos:true}, USR?{usuario:USR.codigo}:{clave:w.clave}), AUX).catch(()=>null);
-  const pSan=w.con_sanidad?postServidor({tipo:'informe_sanitario', clave:w.clave, estancia:w.estancia, desde:R.desde, hasta:R.hasta}, AUX).catch(e=>({_error:String(e&&e.message||e)})):Promise.resolve(null);
-  const pHis=mortHistorias((j.registros||[]).filter(o=>{ const f=String(o.fecha_evento||'').slice(0,10); return o.tipo_evento==='mortalidad'&&f>=R.desde&&f<=R.hasta; }), window.__MORT_TOPE).catch(()=>({})); /* v5.1.0: días en la propiedad y medicación */
-  let conclusion=null; { const r=await pIA; if(r&&r.texto) conclusion={texto:r.texto, modelo:r.modelo}; }
-  let rodeo=null; try{ if(w.estancia===CONF_V){ try{ await cargarConf(); }catch(e){} const b=apConf(); if(b){ const ls=(b.lotes||[]).filter(l=>l.linha!=='PASTO'); rodeo={cab:ls.reduce((s,l)=>s+(Number(l.cab)||0),0), fecha:b.data_ref||null, fuente:'Bovino.OS (corrales)'}; } }
-    else { const c=DATOS_PASTO[w.estancia]||datosPastoGuardados(w.estancia); if(c&&c.resumen&&c.resumen.length){ const cab=c.resumen.reduce((s,x)=>s+(Number(x.cab)||0),0); rodeo={cab, fecha:c.hoje||null}; } } }catch(e){}
-  const pols=w.estancia===CONF_V?(()=>{ try{ return hxPens().map(p=>({g:[p.ring], nm:hxBaiaTxt(p.nm), n:'piquete'})); }catch(e){ return []; } })():geoTiene(w.estancia)?geoPols(w.estancia).filter(p=>p.n!=='divisa').map(p=>({g:p.r, nm:p.nm, n:p.n})):[];
-  (j.registros||[]).forEach(o=>{ if(o.tipo_evento!=='mortalidad') return; try{ o._ubic=chequearUbic(w.estancia, o.ubic_lat, o.ubic_lon); }catch(e){ o._ubic=null; } });
-  if(!geoTiene(w.estancia)){ /* sin mapa de la estancia: los puntos a más de 15 km de la mediana de las muertes del mes se toman como lejanos */
-    const pts=(j.registros||[]).filter(o=>o.tipo_evento==='mortalidad' && String(o.fecha_evento).slice(0,10)>=R.desde && String(o.fecha_evento).slice(0,10)<=R.hasta && o.ubic_lat!=='' && o.ubic_lat!=null && isFinite(Number(o.ubic_lat)) && isFinite(Number(o.ubic_lon)) && !(Number(o.ubic_lat)===0&&Number(o.ubic_lon)===0));
+/* ---- v5.2.0: los informes largos se arman por partes. Cada respuesta del servidor queda guardada en el teléfono: si se bloquea la pantalla o se cierra el app,
+   al volver sigue desde donde quedó (antes empezaba de cero cada vez y podía quedar «Generando…» para siempre). Lo que completa el informe tiene un límite de tiempo
+   que se achica en cada vuelta: el PDF siempre sale, con lo que haya llegado. ---- */
+const INF_VIVO={}; /* {id: {total, hechas, falta:{clave:texto}, limite, listoMin, cortado}} */
+const infEspera=ms=>new Promise(r=>setTimeout(r,ms));
+const infTope=(p,ms,v)=>Promise.race([p.catch(()=>v), infEspera(ms).then(()=>v)]);
+async function infParteLeer(id,k){ const x=await infTope(hxFotoGet('inf:'+id+':'+k), 8000, null); return x&&x.parte!==undefined?x.parte:undefined; }
+async function infParteGuardar(id,k,v){ await infTope((async()=>{ const d=await db(); await new Promise(res=>{ const t=d.transaction('heces_fotos','readwrite'); t.objectStore('heces_fotos').put({id:'inf:'+id+':'+k, registro:id, parte:v}); t.oncomplete=t.onerror=t.onabort=()=>res(); }); })(), 8000); } /* sin espacio en el teléfono: se sigue en memoria */
+async function infPartesBorrar(id){ try{ const d=await db(); await new Promise(res=>{ const t=d.transaction('heces_fotos','readwrite'); const c=t.objectStore('heces_fotos').index('registro').openCursor(IDBKeyRange.only(id)); c.onsuccess=e=>{ const cur=e.target.result; if(cur){ if(String(cur.primaryKey).indexOf('inf:')===0) cur.delete(); cur.continue(); } }; t.oncomplete=()=>res(); t.onerror=()=>res(); t.onabort=()=>res(); }); }catch(e){} }
+function infAbrir(id, segundos){ let soltar; const V={id, total:0, hechas:0, falta:{}, limite:Infinity, segundos, listoMin:false, cortado:false, corte:new Promise(r=>{ soltar=r; })}; V.cortar=()=>{ V.cortado=true; soltar(); }; INF_VIVO[id]=V; infPantalla(true); return V; }
+function infCerrar(id){ delete INF_VIVO[id]; infPantalla(false); }
+function infTxt(id){ const V=INF_VIVO[id]; return V&&V.total?'Generando '+V.hechas+' de '+V.total:'Generando…'; }
+function infPintar(id){ document.querySelectorAll('[data-infprog="'+id+'"]').forEach(e=>{ e.textContent=infTxt(id); }); }
+/* la pantalla queda encendida mientras se arma (si el teléfono lo permite) */
+let infWake=null; async function infPantalla(on){ try{ if(on){ if(!infWake&&navigator.wakeLock&&document.visibilityState==='visible'){ infWake=await navigator.wakeLock.request('screen'); infWake.addEventListener('release',()=>{ infWake=null; }); if(!Object.keys(INF_VIVO).length&&infWake){ infWake.release(); infWake=null; } } } else if(!Object.keys(INF_VIVO).length&&infWake){ const x=infWake; infWake=null; await x.release(); } }catch(e){ infWake=null; } }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState!=='visible') return; const vs=Object.values(INF_VIVO); if(vs.length) infPantalla(true); vs.forEach(V=>{ if(isFinite(V.limite)) V.limite=Math.max(V.limite, Date.now()+45000); }); }); /* al volver, un ratito más para lo que se cortó */
+/* una parte: la guardada, o la pide (reintenta si se cortó la señal). Devuelve null si no llegó a tiempo; con o.esencial el error sube */
+async function infParte(V, k, txt, pedir, o){ o=o||{}; V.total++; V.falta[k]=txt; infPintar(V.id); const g=await infParteLeer(V.id,k); const listo=()=>{ V.hechas++; delete V.falta[k]; infPintar(V.id); };
+  if(g!==undefined){ listo(); return g; }
+  for(let i=0;;i++){ const queda=V.limite-Date.now(); if(!o.esencial&&(V.cortado||queda<1500)) return null;
+    try{ const ms=Math.min(o.tope||330000, o.esencial?Infinity:queda); const p=pedir(ms); p.catch(()=>{}); const x=await (o.esencial?p:Promise.race([p, V.corte.then(()=>null)])); if(x===null) return null; await infParteGuardar(V.id,k,x); listo(); return x; }
+    catch(e){ const red=!(e&&e.servidor)&&!/a tiempo|inválida|HTTP/i.test(String(e&&e.message||e)); if(!red||i>=(o.esencial?2:5)||!navigator.onLine){ if(o.esencial) throw e; return null; } await infEspera(1500); } } }
+/* corre fn sobre la lista de a n */
+async function infTandas(lista, n, fn){ let i=0; const uno=async()=>{ while(i<lista.length) await fn(lista[i++]); }; await Promise.all(Array.from({length:Math.min(n,lista.length)},uno)); }
+function infLimite(V, w, seg){ const v=Math.min(w.vueltas||0,3); V.limite=Date.now()+(window.__INF_SEG||seg)*1000*[1,0.6,0.35,0.15][v]; V.listoMin=true; }
+/* muertes del período en la respuesta de 'consulta' */
+function mortDelPeriodo(j,R){ return ((j&&j.registros)||[]).filter(o=>{ const f=String(o.fecha_evento||'').slice(0,10); return o.tipo_evento==='mortalidad'&&f>=R.desde&&f<=R.hasta; }); }
+/* historia de cada animal muerto: {IDE: respuesta | null (no respondió)} */
+async function mortHistorias(V, regs){ const out={}; if(!USR||!USR.codigo) return out; const ides=[...new Set(regs.map(o=>mortIde(o.nro_boton)).filter(Boolean))]; 
+  await infTandas(ides, 4, async ide=>{ out[ide]=await infParte(V, 'h:'+ide, 'historia de los animales', ms=>postServidor({tipo:'buscar_animal', usuario:USR.codigo, texto:ide}, ms).then(h=>({ok:true, app:h.app||[], eventos:h.eventos||[]})), {tope:75000}); }); return out; }
+/* rodeo, mapa y ubicaciones de una estancia, para el PDF */
+async function mortContexto(est, j, R){
+  let rodeo=null; try{ if(est===CONF_V){ try{ await cargarConf(); }catch(e){} const b=apConf(); if(b){ const ls=(b.lotes||[]).filter(l=>l.linha!=='PASTO'); rodeo={cab:ls.reduce((s,l)=>s+(Number(l.cab)||0),0), fecha:b.data_ref||null, fuente:'Bovino.OS (corrales)'}; } }
+    else { const c=DATOS_PASTO[est]||datosPastoGuardados(est); if(c&&c.resumen&&c.resumen.length){ const cab=c.resumen.reduce((s,x)=>s+(Number(x.cab)||0),0); rodeo={cab, fecha:c.hoje||null}; } } }catch(e){}
+  const pols=est===CONF_V?(()=>{ try{ return hxPens().map(p=>({g:[p.ring], nm:hxBaiaTxt(p.nm), n:'piquete'})); }catch(e){ return []; } })():geoTiene(est)?geoPols(est).filter(p=>p.n!=='divisa').map(p=>({g:p.r, nm:p.nm, n:p.n})):[];
+  (j.registros||[]).forEach(o=>{ if(o.tipo_evento!=='mortalidad') return; try{ o._ubic=chequearUbic(est, o.ubic_lat, o.ubic_lon); }catch(e){ o._ubic=null; } });
+  if(!geoTiene(est)){ /* sin mapa de la estancia: los puntos a más de 15 km de la mediana de las muertes del mes se toman como lejanos */
+    const pts=mortDelPeriodo(j,R).filter(o=>o.ubic_lat!=='' && o.ubic_lat!=null && isFinite(Number(o.ubic_lat)) && isFinite(Number(o.ubic_lon)) && !(Number(o.ubic_lat)===0&&Number(o.ubic_lon)===0));
     const med=a=>{ const s=a.slice().sort((x,y)=>x-y); const n=s.length; return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2; };
     if(pts.length>=3){ const mLat=med(pts.map(o=>Number(o.ubic_lat))), mLon=med(pts.map(o=>Number(o.ubic_lon))); const k=Math.cos(mLat*Math.PI/180);
       pts.forEach(o=>{ const km=Math.hypot((Number(o.ubic_lat)-mLat), (Number(o.ubic_lon)-mLon)*k)*111.2; if(km>15) o._ubic={estado:'lejos', km, ref:'mediana'}; }); } }
-  let analisis=await pAn; /* v4.12: stock medio, proyección, raza, medicados */
-  const historias=await pHis; const sanRaw=await pSan;
-  if(!analisis) analisis=await postServidor(Object.assign({tipo:'mortandad_analisis', estancia:w.estancia, desde:R.desde, hasta:R.hasta, con_fotos:false}, USR?{usuario:USR.codigo}:{clave:w.clave}), AUX).catch(()=>null); /* v5.1.0: si no llegó a tiempo, una vez más, sola y sin fotos */
-  let bytes=await makeMortandadPdf(w, j, {pols, rodeo, conclusion, usuario:USR?USR.nombre:'', analisis, historias, sanitario:sanRaw&&!sanRaw._error?sanRaw:null});
+  return {rodeo, pols}; }
+/* cuenta los arranques; desde el tercero la consulta va sin fotos (es lo que más pesa) */
+async function mortArranque(id, k){ const w=await dbGet(id); if(!w) return null; w[k]=(w[k]||0)+1; await dbPut(w); return w; }
+async function generarMortandad(w){ if(w.todas) return generarMortTodas(w);
+  const R=mortRango(w); const V=infAbrir(w.id);
+  try{ let j=await infParteLeer(w.id,'consulta'); const ya=j!==undefined; { const x=await mortArranque(w.id, ya?'vueltas':'inicios'); if(!x) return; w=x; }
+  const fotos=(w.inicios||0)<4;
+  try{ j=await infParte(V,'consulta','registros y fotos', ms=>postServidor({tipo:'consulta', clave:w.clave, estancia:w.estancia, desde:w.desde, hasta:w.hasta, con_fotos:fotos, fotos_desde:R.desde, fotos_px:480, separar_conf:true}, ms).then(x=>{ x.sin_fotos=!fotos; return x; }), {esencial:true}); /* v4.6.4: solo las fotos del período, en miniatura */ }
+  catch(e){ await informeFallo(w.id, e); return; }
+  /* lo que completa el informe se pide todo a la vez, con un límite para todo junto */
+  infLimite(V, w, 240); const cod=USR?{usuario:USR.codigo}:{clave:w.clave};
+  const [ia, analisis, san, historias]=await Promise.all([
+    USR?infParte(V,'ia','conclusión de la IA', ms=>postServidor({tipo:'informe_ia', usuario:USR.codigo, estancia:w.estancia, desde:R.desde, hasta:R.hasta, modo:'mortandad'}, ms)):null,
+    infParte(V,'analisis','indicadores del período', ms=>postServidor(Object.assign({tipo:'mortandad_analisis', estancia:w.estancia, desde:R.desde, hasta:R.hasta, con_fotos:true}, cod), ms)),
+    w.con_sanidad?infParte(V,'sanitario','parte sanitaria', ms=>postServidor({tipo:'informe_sanitario', clave:w.clave, estancia:w.estancia, desde:R.desde, hasta:R.hasta}, ms)):null,
+    mortHistorias(V, mortDelPeriodo(j,R)) ]);
+  const conclusion=ia&&ia.texto?{texto:ia.texto, modelo:ia.modelo}:null; const cx=await mortContexto(w.estancia, j, R);
+  let bytes=await makeMortandadPdf(w, j, {pols:cx.pols, rodeo:cx.rodeo, conclusion, usuario:USR?USR.nombre:'', analisis, historias, sanitario:san});
   /* v4.14.0: informe único de sanidad y mortandad: se le suma la parte sanitaria (morbilidad, enfermedades, medicamentos por mes) y el Excel FOCO */
-  let xb=null, S=null, sanErr=null; if(w.con_sanidad){ try{ const js=await pSan; if(!js||js._error) throw new Error((js&&js._error)||'sin respuesta'); S=sanCalcular(js); const sb=await makeSanitarioPdf(Object.assign({}, w, {desde:R.desde, hasta:R.hasta}), S, {logo:LOGO_PDF_B64, usuario:USR?USR.nombre:'', parte:'Parte 2 · Sanidad (morbilidad y medicaciones)'}); bytes=await pdfUnir([bytes, sb]); xb=sanXlsx(S); }catch(e){ sanErr=String(e.message||e); console.warn('parte sanitaria', e); } }
-  const w2=await dbGet(w.id); if(!w2) return; w2.pdf=new Blob([bytes],{type:'application/pdf'}); if(xb) w2.xlsx=new Blob([xb],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); if(S) w2.cantidad_med=S.tot.medicaciones; w2.aviso_sanidad=sanErr; w2.cantidad=(j.registros||[]).filter(o=>o.tipo_evento==='mortalidad' && String(o.fecha_evento).slice(0,10)>=R.desde && String(o.fecha_evento).slice(0,10)<=R.hasta).length; w2.con_ia=!!conclusion; w2.con_analisis=!!(analisis&&analisis.ok!==false); w2.estado='listo'; w2.generado_en=new Date().toISOString(); w2.actualizado_en=w2.generado_en; w2.clave=null; await dbPut(w2); renderHome(); toast('Informe de mortandad listo: '+w.estancia+' ('+w2.cantidad+' muertes)'); }
+  let xb=null, S=null, sanErr=null; if(w.con_sanidad){ try{ if(!san) throw new Error('el servidor no respondió a tiempo'); S=sanCalcular(san); const sb=await makeSanitarioPdf(Object.assign({}, w, {desde:R.desde, hasta:R.hasta}), S, {logo:LOGO_PDF_B64, usuario:USR?USR.nombre:'', parte:'Parte 2 · Sanidad (morbilidad y medicaciones)'}); bytes=await pdfUnir([bytes, sb]); xb=sanXlsx(S); }catch(e){ sanErr=String(e.message||e); console.warn('parte sanitaria', e); } }
+  const w2=await dbGet(w.id); if(!w2) return; w2.pdf=new Blob([bytes],{type:'application/pdf'}); if(xb) w2.xlsx=new Blob([xb],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); if(S) w2.cantidad_med=S.tot.medicaciones; w2.aviso_sanidad=sanErr; w2.cantidad=mortDelPeriodo(j,R).length; w2.con_ia=!!conclusion; w2.con_analisis=!!(analisis&&analisis.ok!==false); w2.estado='listo'; w2.generado_en=new Date().toISOString(); w2.actualizado_en=w2.generado_en; w2.clave=null; await dbPut(w2); await infPartesBorrar(w.id); renderHome(); toast('Informe de mortandad listo: '+w.estancia+' ('+w2.cantidad+' muertes)');
+  } finally{ infCerrar(w.id); } }
+/* ---- v5.2.0: todas las estancias en un solo PDF (para quien ve todas): tapa con el cuadro por estancia y después el informe de cada una ---- */
+const MORT_TODAS='Todas las estancias', MORT_TODAS_FOTOS_DIAS=45;
+async function generarMortTodas(w){ const R=mortRango(w); const V=infAbrir(w.id); const ests=(w.estancias&&w.estancias.length)?w.estancias:ESTANCIAS.concat([CONF_V]);
+  try{ { const x=await mortArranque(w.id,'vueltas_t'); if(!x) return; w=x; }
+  const fotos=R.dias<=MORT_TODAS_FOTOS_DIAS && (w.vueltas_t||0)<6; const J={}; let ultErr=null;
+  await infTandas(ests, 3, async est=>{ try{ J[est]=await infParte(V,'c:'+est,'registros de '+est, ms=>postServidor({tipo:'consulta', clave:w.clave, estancia:est, desde:w.desde, hasta:w.hasta, con_fotos:fotos, fotos_desde:R.desde, fotos_px:400, separar_conf:true}, ms), {esencial:true}); }catch(e){ ultErr=e; J[est]=null; } });
+  const malas=ests.filter(e=>!J[e]); if(malas.length&&(malas.length===ests.length||!navigator.onLine||!(ultErr&&(ultErr.servidor||/a tiempo|inválida|HTTP/i.test(String(ultErr.message||ultErr)))))){ await informeFallo(w.id, ultErr); return; }
+  const con=ests.filter(e=>J[e]&&mortDelPeriodo(J[e],R).length).sort((a,b)=>mortDelPeriodo(J[b],R).length-mortDelPeriodo(J[a],R).length); const sin=ests.filter(e=>J[e]&&!mortDelPeriodo(J[e],R).length);
+  w=(await mortArranque(w.id,'vueltas'))||w; w.vueltas=Math.max(0,w.vueltas-1); infLimite(V, w, 480);
+  const SAN={}, HIS={}; const muertas=[].concat(...con.map(e=>mortDelPeriodo(J[e],R)));
+  const [an]=await Promise.all([
+    infParte(V,'analisis','medicaciones y llegadas', ms=>postServidor({tipo:'mortandad_analisis', usuario:USR&&USR.codigo, estancia:'*', desde:R.desde, hasta:R.hasta, con_fotos:false}, ms)),
+    infTandas(con, 2, async est=>{ SAN[est]=await infParte(V,'s:'+est,'sanidad de '+est, ms=>postServidor({tipo:'informe_sanitario', clave:w.clave, estancia:est, desde:R.desde, hasta:R.hasta}, ms)); }),
+    mortHistorias(V, muertas).then(h=>Object.assign(HIS,h)) ]);
+  const usuario=USR?USR.nombre:''; const filas=[]; const partes=[];
+  for(const est of con){ const we=Object.assign({}, w, {estancia:est}); const cx=await mortContexto(est, J[est], R); const res={}; const S=SAN[est]?sanCalcular(SAN[est]):null;
+    const lista=[await makeMortandadPdf(we, J[est], {pols:cx.pols, rodeo:cx.rodeo, usuario, historias:HIS, sanitario:SAN[est], analisis:an?{ok:true, parcial:true, causas:an.causas, medicados:an.medicados, llegadas:an.llegadas, dias_llegada:an.dias_llegada, razas:an.razas}:{ok:true, parcial:true}, resumen:res, sin_numero:true})];
+    if(S) lista.push(await makeSanitarioPdf(Object.assign({}, we, {desde:R.desde, hasta:R.hasta}), S, {logo:LOGO_PDF_B64, usuario, parte:'Parte 2 · Sanidad (morbilidad y medicaciones)', sin_numero:true}));
+    const bytes=lista.length>1?await pdfUnir(lista):lista[0]; partes.push(bytes); filas.push(Object.assign({estancia:est, rodeo:(S&&S.tot.rodeo)||(cx.rodeo&&cx.rodeo.cab)||null, medicaciones:S?S.tot.medicaciones:null, casos:S?S.tot.casos:null, sin_sanidad:!S}, res)); await infEspera(0); }
+  const bytes=await mortTodasUnir(w, R, filas, partes, {sin, malas, usuario, sinFotos:!fotos, sinAnalisis:!an, logo:LOGO_PDF_B64});
+  const w2=await dbGet(w.id); if(!w2) return; w2.pdf=new Blob([bytes],{type:'application/pdf'}); w2.cantidad=filas.reduce((s,f)=>s+f.total,0); w2.cantidad_med=filas.reduce((s,f)=>s+(f.medicaciones||0),0); w2.aviso_sanidad=null; w2.estado='listo'; w2.generado_en=new Date().toISOString(); w2.actualizado_en=w2.generado_en; w2.clave=null; await dbPut(w2); await infPartesBorrar(w.id); renderHome(); toast('Informe de todas las estancias listo ('+w2.cantidad+' muertes en '+filas.length+(filas.length===1?' estancia)':' estancias)'));
+  } finally{ infCerrar(w.id); } }
 async function generarIA(w){ if(!USR){ const w2=await dbGet(w.id); if(w2){ w2.estado='error'; w2.error='Entre con su código para usar la IA.'; await dbPut(w2); renderHome(); } return; }
   let j; try{ j=await postServidor({tipo:'informe_ia', usuario:USR.codigo, estancia:w.estancia, desde:w.desde, hasta:w.hasta, modo:w.modo, pregunta:w.pregunta||''}); }
   catch(e){ const w2=await dbGet(w.id); if(!w2) return; const msg=String(e.message||e); w2.estado='error'; w2.error=/payload inválido/i.test(msg)?'El servidor todavía es la versión anterior (falta "Nueva versión" del Apps Script).':msg; w2.actualizado_en=new Date().toISOString(); await dbPut(w2); renderHome(); return; }
@@ -6273,7 +6367,9 @@ async function abrirInforme(w){
   if(w.estado==='listo' && w.clase==='ia' && w.formato!=='pdf'){ mostrarRespuestaIA(w); return; }
   if(w.estado==='listo' && w.pdf){ const f=new File([w.pdf], w.nombre, {type:'application/pdf'}); await openPdf(f); return; }
   if(w.estado==='error'){ if(confirm((w.clase==='guia'?'La guía no se pudo armar: ':'El informe falló: ')+(w.error||'')+'\n¿Reintentar ahora?')) generarInforme(w.id); return; }
-  toast(navigator.onLine?'El informe se está generando…':'Sin señal: se generará al volver la conexión.');
+  const V=INF_VIVO[w.id]; if(V&&V.listoMin&&!V.cortado&&Object.keys(V.falta).length){ const f=[...new Set(Object.values(V.falta))]; if(confirm('Ya llegaron '+V.hechas+' de '+V.total+' partes del informe. Falta: '+f.slice(0,4).join(', ')+(f.length>4?' y '+(f.length-4)+' más':'')+'.\n¿Armar el PDF ahora con lo que hay?')) V.cortar(); return; }
+  if(navigator.onLine&&!generando.has(w.id)) generarInforme(w.id);
+  toast(navigator.onLine?'El informe se está generando. Deje el app abierto; si lo cierra, sigue desde donde quedó.':'Sin señal: se generará al volver la conexión.');
 }
 /* une varios PDF en uno (pdf-lib) */
 async function pdfUnir(lista){ const {PDFDocument}=window.PDFLib; const out=await PDFDocument.create(); for(const b of lista){ const d=await PDFDocument.load(b); const ps=await out.copyPages(d, d.getPageIndices()); ps.forEach(p=>out.addPage(p)); } try{ const t=await PDFDocument.load(lista[0]); out.setTitle(t.getTitle()||''); }catch(e){} out.setAuthor('App Registro de manejo · Rural Bioenergía'); return await out.save(); }
@@ -6688,8 +6784,8 @@ let swReg=null, actPendiente=null, ultimaBusqueda=0;
 const ACT_INT='manejo.act_intento';
 function actIntento(){ try{ return JSON.parse(sessionStorage.getItem(ACT_INT)||'null'); }catch(e){ return null; } }
 function actEsperar(v){ const it=actIntento(); if(!it || it.v!==v) return false; const espera=[45,120,300,600][Math.min(it.n||0,3)]*1000; return Date.now()-it.t < espera; }
-function momentoSeguro(){ if(formActivo()) return false; if($('mapa-modal').classList.contains('on') || $('scanner').classList.contains('on')) return false; if(document.querySelector('.modal:not(.hidden)')) return false; return $('scr-home').classList.contains('active') || $('scr-login').classList.contains('active') || $('scr-crear').classList.contains('active') || $('scr-config').classList.contains('active'); }
-function actBarra(){ const b=$('act-barra'); if(!b) return; const ver=actPendiente && !momentoSeguro() && !actEsperar(actPendiente); b.classList.toggle('hidden', !ver); if(ver) $('act-txt').textContent='Versión nueva'+(actPendiente!=='nueva'?' '+actPendiente:'')+(formActivo()?': se instala al terminar este registro.':': se instala al volver al inicio.'); }
+function momentoSeguro(){ if(formActivo()) return false; if(Object.keys(INF_VIVO).length) return false; /* v5.2.0: armando un informe */ if($('mapa-modal').classList.contains('on') || $('scanner').classList.contains('on')) return false; if(document.querySelector('.modal:not(.hidden)')) return false; return $('scr-home').classList.contains('active') || $('scr-login').classList.contains('active') || $('scr-crear').classList.contains('active') || $('scr-config').classList.contains('active'); }
+function actBarra(){ const b=$('act-barra'); if(!b) return; const ver=actPendiente && !momentoSeguro() && !actEsperar(actPendiente); b.classList.toggle('hidden', !ver); if(ver) $('act-txt').textContent='Versión nueva'+(actPendiente!=='nueva'?' '+actPendiente:'')+(formActivo()?': se instala al terminar este registro.':Object.keys(INF_VIVO).length?': se instala al terminar el informe.':': se instala al volver al inicio.'); }
 function recargarAct(){ const it=actIntento(); const n=(it && it.v===actPendiente) ? (it.n||0)+1 : 0; try{ sessionStorage.setItem(ACT_INT, JSON.stringify({v:actPendiente, t:Date.now(), n})); sessionStorage.setItem('manejo.actualizado', String(actPendiente)); }catch(e){} location.reload(); }
 function aplicarActualizacion(){ if(!actPendiente){ actBarra(); return; } if(actEsperar(actPendiente) || !momentoSeguro()){ actBarra(); return; } recargarAct(); }
 async function buscarActualizacion(forzar){ if(!navigator.onLine || !/^https?:/.test(location.protocol)) return; if(!forzar && Date.now()-ultimaBusqueda<30*1000) return; ultimaBusqueda=Date.now();

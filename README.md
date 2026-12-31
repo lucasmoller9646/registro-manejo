@@ -1,9 +1,14 @@
-# Registro de manejo · Rural Bioenergía / Ypoti — versión 5.1.1
+# Registro de manejo · Rural Bioenergía / Ypoti — versión 5.2.0
 
 App offline para el registro diario de manejo. Módulos de pasto: entrada pasto, salida de animales, mortalidad, nacimiento, pesaje de auditoría, pesaje simple, aplicación de medicamento y pérdida de botón electrónico. Módulos de intensivo (solo Ypoti): entrada RIP, entrada confinamiento, descarga de camión, salida a faena, informe Padroniza, escore de heces y escore de lama.
 
 Abrir en el celular: https://ypoti.com/apps/manejo/ y agregar a la pantalla de inicio (la dirección vieja https://lucasmoller9646.github.io/registro-manejo/ sigue funcionando y avisa de la mudanza).
 La URL del servidor y el correo de trazabilidad ya vienen configurados dentro del app: no hay que configurar nada en cada teléfono.
+
+## Novedades 5.2.0
+- Informe de sanidad y mortandad de **todas las estancias** en un solo PDF (para usuarios con todas las estancias): tapa con el cuadro por estancia y los animales con contorno rojo, y después el informe de cada una. Hasta 45 días sale con fotos.
+- Los informes ya no quedan «Generando…» sin fin: cada parte que llega queda guardada en el teléfono, y si se bloquea la pantalla o se cierra el app sigue desde ahí. Hay un límite de tiempo y el PDF sale con lo que llegó. Se ve el avance («Generando 8 de 17») y al tocarlo se puede armar en el momento.
+- Un informe lento ya no frena la sincronización de los registros.
 
 ## Novedades 5.1.1
 - Informe de mortandad: el % sobre el rodeo ya no cuenta la faena interna ni el abigeo, igual que los recuadros de arriba.
